@@ -42,7 +42,7 @@ Copy [`themes/glassworks-uplight.yaml`](themes/glassworks-uplight.yaml) into the
 - **In light mode, the button in a pop-up message** ("Undo", for example) is a bit dark, at 3.3 to 1. Home Assistant always draws those messages on a dark box, and a theme can't color that button on its own.
 - **Bubble Card** draws the second line on its buttons (such as "On") see-through, so on colored buttons it's fainter than the rest.
 - **Energy graphs** keep Home Assistant's own colors.
-- **In Glassworks' Vitro today,** the alarm panel's badge text and code field, and Mushroom's climate icon, keep their standard colors. Home Assistant's own page shows the theme's.
+- **In Glassworks 1.2,** the alarm panel's badge text and code field, and Mushroom's climate icon, keep their standard colors. The next version follows the theme.
 
 ## Examples
 
