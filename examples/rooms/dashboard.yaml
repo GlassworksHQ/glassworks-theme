@@ -1,6 +1,7 @@
 # Rooms: an Uplight dashboard built with core Home Assistant cards only.
-# Every room is a lamp. Works on 2:1 panels (Aqara S1 Plus), 16:10 panels (Shelly XL),
-# tablets and phones, in both dark and light mode. No HACS cards, no card-mod, no JavaScript.
+# Every room is a lamp. Adapts automatically by view columns (1, 2, or 3) across
+# phones, 2:1 panels (Aqara S1 Plus), 16:10 panels (Shelly XL), and desktop browsers,
+# in both dark and light mode. No HACS cards, no card-mod, no JavaScript.
 # The entities are made up; see README.md in this folder for setup and helpers.
 views:
 - title: Rooms
@@ -11,8 +12,9 @@ views:
   - type: grid
     column_span: 1
     visibility:
-    - condition: screen
-      media_query: '(max-width: 735px)'
+    - &id007
+      condition: view_columns
+      max: 1
     cards:
     - type: picture-elements
       theme: Rooms canvas
@@ -22,9 +24,9 @@ views:
         entity: sensor.time
         style:
           left: 0.0000%
-          top: 8.9583%
+          top: 8.7500%
           transform: translate(0%, -50%)
-          font-size: 52px
+          font-size: 48px
           font-weight: 200
           pointer-events: none
         tap_action: &id001
@@ -36,7 +38,7 @@ views:
           left: 98.2558%
           top: 6.0417%
           transform: translate(-100%, -50%)
-          font-size: 15px
+          font-size: 14px
           font-weight: 500
           pointer-events: none
         tap_action: *id001
@@ -49,36 +51,37 @@ views:
           state: 'on'
         elements:
         - type: image
-          image: /local/rooms/dot.png
+          image: /local/rooms/dot-light.png
           aspect_ratio: '8:8'
           style:
-            left: 52.6163%
+            left: 55.2326%
             top: 5.2083%
             width: 2.3256%
             transform: none
             pointer-events: none
           tap_action: *id001
           hold_action: *id001
+          dark_mode_image: /local/rooms/dot-dark.png
       - type: image
         image: /local/rooms/clear.png
-        aspect_ratio: '176:44'
+        aspect_ratio: '168:44'
         style:
-          left: 48.8372%
+          left: 51.1628%
           top: 1.4583%
-          width: 51.1628%
+          width: 48.8372%
           transform: none
         tap_action:
           action: more-info
         hold_action: *id001
         entity: binary_sensor.patio_door
-        title: Patio door history
+        title: Patio door details
       - type: state-label
         entity: sensor.weather_line
         style:
           left: 98.2558%
-          top: 11.6667%
+          top: 11.4583%
           transform: translate(-100%, -50%)
-          font-size: 14px
+          font-size: 13px
           font-weight: 400
           pointer-events: none
           opacity: 0.71
@@ -110,7 +113,7 @@ views:
         - condition: numeric_state
           entity: light.living
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/phone-row-low-light.webp
@@ -132,7 +135,7 @@ views:
         - condition: numeric_state
           entity: light.living
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -197,7 +200,7 @@ views:
         - condition: numeric_state
           entity: light.kitchen
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/phone-row-low-light.webp
@@ -219,7 +222,7 @@ views:
         - condition: numeric_state
           entity: light.kitchen
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -284,7 +287,7 @@ views:
         - condition: numeric_state
           entity: light.study
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/phone-row-low-light.webp
@@ -306,7 +309,7 @@ views:
         - condition: numeric_state
           entity: light.study
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -371,7 +374,7 @@ views:
         - condition: numeric_state
           entity: light.bedroom
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/phone-row-low-light.webp
@@ -393,7 +396,7 @@ views:
         - condition: numeric_state
           entity: light.bedroom
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -438,7 +441,7 @@ views:
           left: 22.3837%
           top: 25.6250%
           transform: translate(-50%, -50%)
-          font-size: 16px
+          font-size: 15px
           font-weight: 500
           pointer-events: none
         tap_action: *id001
@@ -447,10 +450,10 @@ views:
       - type: icon
         icon: mdi:chevron-right
         style:
-          left: 39.5349%
+          left: 38.7326%
           top: 26.2500%
           transform: translate(-50%, -50%)
-          --mdc-icon-size: 19px
+          --mdc-icon-size: 18px
           pointer-events: none
           opacity: 0.71
         tap_action: *id001
@@ -583,26 +586,34 @@ views:
             opacity: 0.71
           tap_action: *id001
           hold_action: *id001
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: '172:51'
-        style:
-          left: 0.0000%
-          top: 48.7500%
-          width: 50.0000%
-          transform: none
-        tap_action: &id002
-          action: toggle
-        hold_action: *id001
-        entity: light.living
-        title: Toggle Living room light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.living
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: '172:51'
+          style:
+            left: 0.0000%
+            top: 48.7500%
+            width: 50.0000%
+            transform: none
+          tap_action: &id002
+            action: toggle
+          hold_action: *id001
+          entity: light.living
+          title: Toggle Living room light
       - type: state-label
         entity: light.kitchen
         style:
           left: 72.3837%
           top: 25.6250%
           transform: translate(-50%, -50%)
-          font-size: 16px
+          font-size: 15px
           font-weight: 500
           pointer-events: none
         tap_action: *id001
@@ -611,10 +622,10 @@ views:
       - type: icon
         icon: mdi:chevron-right
         style:
-          left: 84.8837%
+          left: 84.3605%
           top: 26.2500%
           transform: translate(-50%, -50%)
-          --mdc-icon-size: 19px
+          --mdc-icon-size: 18px
           pointer-events: none
           opacity: 0.71
         tap_action: *id001
@@ -747,25 +758,33 @@ views:
             opacity: 0.71
           tap_action: *id001
           hold_action: *id001
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: '172:51'
-        style:
-          left: 50.0000%
-          top: 48.7500%
-          width: 50.0000%
-          transform: none
-        tap_action: *id002
-        hold_action: *id001
-        entity: light.kitchen
-        title: Toggle Kitchen light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.kitchen
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: '172:51'
+          style:
+            left: 50.0000%
+            top: 48.7500%
+            width: 50.0000%
+            transform: none
+          tap_action: *id002
+          hold_action: *id001
+          entity: light.kitchen
+          title: Toggle Kitchen light
       - type: state-label
         entity: light.study
         style:
           left: 22.3837%
           top: 65.8333%
           transform: translate(-50%, -50%)
-          font-size: 16px
+          font-size: 15px
           font-weight: 500
           pointer-events: none
         tap_action: *id001
@@ -774,10 +793,10 @@ views:
       - type: icon
         icon: mdi:chevron-right
         style:
-          left: 32.5581%
+          left: 32.1744%
           top: 66.4583%
           transform: translate(-50%, -50%)
-          --mdc-icon-size: 19px
+          --mdc-icon-size: 18px
           pointer-events: none
           opacity: 0.71
         tap_action: *id001
@@ -910,25 +929,33 @@ views:
             opacity: 0.71
           tap_action: *id001
           hold_action: *id001
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: '172:51'
-        style:
-          left: 0.0000%
-          top: 88.9583%
-          width: 50.0000%
-          transform: none
-        tap_action: *id002
-        hold_action: *id001
-        entity: light.study
-        title: Toggle Study light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.study
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: '172:51'
+          style:
+            left: 0.0000%
+            top: 88.9583%
+            width: 50.0000%
+            transform: none
+          tap_action: *id002
+          hold_action: *id001
+          entity: light.study
+          title: Toggle Study light
       - type: state-label
         entity: light.bedroom
         style:
           left: 72.3837%
           top: 65.8333%
           transform: translate(-50%, -50%)
-          font-size: 16px
+          font-size: 15px
           font-weight: 500
           pointer-events: none
         tap_action: *id001
@@ -937,10 +964,10 @@ views:
       - type: icon
         icon: mdi:chevron-right
         style:
-          left: 86.9186%
+          left: 86.2733%
           top: 66.4583%
           transform: translate(-50%, -50%)
-          --mdc-icon-size: 19px
+          --mdc-icon-size: 18px
           pointer-events: none
           opacity: 0.71
         tap_action: *id001
@@ -1073,18 +1100,26 @@ views:
             opacity: 0.71
           tap_action: *id001
           hold_action: *id001
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: '172:51'
-        style:
-          left: 50.0000%
-          top: 88.9583%
-          width: 50.0000%
-          transform: none
-        tap_action: *id002
-        hold_action: *id001
-        entity: light.bedroom
-        title: Toggle Bedroom light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.bedroom
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: '172:51'
+          style:
+            left: 50.0000%
+            top: 88.9583%
+            width: 50.0000%
+            transform: none
+          tap_action: *id002
+          hold_action: *id001
+          entity: light.bedroom
+          title: Toggle Bedroom light
       grid_options:
         columns: full
     - type: tile
@@ -1104,8 +1139,10 @@ views:
   - type: grid
     column_span: 2
     visibility:
-    - condition: screen
-      media_query: '(min-width: 736px) and (max-width: 1087px)'
+    - &id009
+      condition: view_columns
+      min: 2
+      max: 2
     cards:
     - type: picture-elements
       theme: Rooms canvas
@@ -1142,7 +1179,7 @@ views:
           state: 'on'
         elements:
         - type: image
-          image: /local/rooms/dot.png
+          image: /local/rooms/dot-light.png
           aspect_ratio: '8:8'
           style:
             left: 78.5714%
@@ -1152,6 +1189,7 @@ views:
             pointer-events: none
           tap_action: *id003
           hold_action: *id003
+          dark_mode_image: /local/rooms/dot-dark.png
       - type: image
         image: /local/rooms/clear.png
         aspect_ratio: '212:44'
@@ -1164,7 +1202,7 @@ views:
           action: more-info
         hold_action: *id003
         entity: binary_sensor.patio_door
-        title: Patio door history
+        title: Patio door details
       - type: state-label
         entity: sensor.weather_line
         style:
@@ -1203,7 +1241,7 @@ views:
         - condition: numeric_state
           entity: light.living
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/s1-row-low-light.webp
@@ -1225,7 +1263,7 @@ views:
         - condition: numeric_state
           entity: light.living
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -1290,7 +1328,7 @@ views:
         - condition: numeric_state
           entity: light.kitchen
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/s1-row-low-light.webp
@@ -1312,7 +1350,7 @@ views:
         - condition: numeric_state
           entity: light.kitchen
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -1377,7 +1415,7 @@ views:
         - condition: numeric_state
           entity: light.study
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/s1-row-low-light.webp
@@ -1399,7 +1437,7 @@ views:
         - condition: numeric_state
           entity: light.study
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -1464,7 +1502,7 @@ views:
         - condition: numeric_state
           entity: light.bedroom
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/s1-row-low-light.webp
@@ -1486,7 +1524,7 @@ views:
         - condition: numeric_state
           entity: light.bedroom
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -1676,19 +1714,27 @@ views:
             opacity: 0.71
           tap_action: *id003
           hold_action: *id003
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: '224:52'
-        style:
-          left: 0.0000%
-          top: 81.0458%
-          width: 25.0000%
-          transform: none
-        tap_action: &id004
-          action: toggle
-        hold_action: *id003
-        entity: light.living
-        title: Toggle Living room light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.living
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: '224:52'
+          style:
+            left: 0.0000%
+            top: 81.0458%
+            width: 25.0000%
+            transform: none
+          tap_action: &id004
+            action: toggle
+          hold_action: *id003
+          entity: light.living
+          title: Toggle Living room light
       - type: state-label
         entity: light.kitchen
         style:
@@ -1840,18 +1886,26 @@ views:
             opacity: 0.71
           tap_action: *id003
           hold_action: *id003
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: '224:52'
-        style:
-          left: 25.0000%
-          top: 81.0458%
-          width: 25.0000%
-          transform: none
-        tap_action: *id004
-        hold_action: *id003
-        entity: light.kitchen
-        title: Toggle Kitchen light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.kitchen
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: '224:52'
+          style:
+            left: 25.0000%
+            top: 81.0458%
+            width: 25.0000%
+            transform: none
+          tap_action: *id004
+          hold_action: *id003
+          entity: light.kitchen
+          title: Toggle Kitchen light
       - type: state-label
         entity: light.study
         style:
@@ -2003,18 +2057,26 @@ views:
             opacity: 0.71
           tap_action: *id003
           hold_action: *id003
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: '224:52'
-        style:
-          left: 50.0000%
-          top: 81.0458%
-          width: 25.0000%
-          transform: none
-        tap_action: *id004
-        hold_action: *id003
-        entity: light.study
-        title: Toggle Study light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.study
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: '224:52'
+          style:
+            left: 50.0000%
+            top: 81.0458%
+            width: 25.0000%
+            transform: none
+          tap_action: *id004
+          hold_action: *id003
+          entity: light.study
+          title: Toggle Study light
       - type: state-label
         entity: light.bedroom
         style:
@@ -2166,18 +2228,26 @@ views:
             opacity: 0.71
           tap_action: *id003
           hold_action: *id003
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: '224:52'
-        style:
-          left: 75.0000%
-          top: 81.0458%
-          width: 25.0000%
-          transform: none
-        tap_action: *id004
-        hold_action: *id003
-        entity: light.bedroom
-        title: Toggle Bedroom light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.bedroom
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: '224:52'
+          style:
+            left: 75.0000%
+            top: 81.0458%
+            width: 25.0000%
+            transform: none
+          tap_action: *id004
+          hold_action: *id003
+          entity: light.bedroom
+          title: Toggle Bedroom light
       grid_options:
         columns: full
     - type: tile
@@ -2205,8 +2275,9 @@ views:
   - type: grid
     column_span: 3
     visibility:
-    - condition: screen
-      media_query: '(min-width: 1088px)'
+    - &id011
+      condition: view_columns
+      min: 3
     cards:
     - type: picture-elements
       theme: Rooms canvas
@@ -2243,7 +2314,7 @@ views:
           state: 'on'
         elements:
         - type: image
-          image: /local/rooms/dot.png
+          image: /local/rooms/dot-light.png
           aspect_ratio: '8:8'
           style:
             left: 84.2105%
@@ -2253,6 +2324,7 @@ views:
             pointer-events: none
           tap_action: *id005
           hold_action: *id005
+          dark_mode_image: /local/rooms/dot-dark.png
       - type: image
         image: /local/rooms/clear.png
         aspect_ratio: '212:44'
@@ -2265,7 +2337,7 @@ views:
           action: more-info
         hold_action: *id005
         entity: binary_sensor.patio_door
-        title: Patio door history
+        title: Patio door details
       - type: state-label
         entity: sensor.weather_line
         style:
@@ -2304,7 +2376,7 @@ views:
         - condition: numeric_state
           entity: light.living
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/xl-row-low-light.webp
@@ -2326,7 +2398,7 @@ views:
         - condition: numeric_state
           entity: light.living
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -2391,7 +2463,7 @@ views:
         - condition: numeric_state
           entity: light.kitchen
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/xl-row-low-light.webp
@@ -2413,7 +2485,7 @@ views:
         - condition: numeric_state
           entity: light.kitchen
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -2478,7 +2550,7 @@ views:
         - condition: numeric_state
           entity: light.study
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/xl-row-low-light.webp
@@ -2500,7 +2572,7 @@ views:
         - condition: numeric_state
           entity: light.study
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -2565,7 +2637,7 @@ views:
         - condition: numeric_state
           entity: light.bedroom
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/xl-row-low-light.webp
@@ -2587,7 +2659,7 @@ views:
         - condition: numeric_state
           entity: light.bedroom
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -2777,19 +2849,27 @@ views:
             opacity: 0.71
           tap_action: *id005
           hold_action: *id005
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: 304:62
-        style:
-          left: 0.0000%
-          top: 86.2295%
-          width: 25.0000%
-          transform: none
-        tap_action: &id006
-          action: toggle
-        hold_action: *id005
-        entity: light.living
-        title: Toggle Living room light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.living
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: 304:62
+          style:
+            left: 0.0000%
+            top: 86.2295%
+            width: 25.0000%
+            transform: none
+          tap_action: &id006
+            action: toggle
+          hold_action: *id005
+          entity: light.living
+          title: Toggle Living room light
       - type: state-label
         entity: light.kitchen
         style:
@@ -2941,18 +3021,26 @@ views:
             opacity: 0.71
           tap_action: *id005
           hold_action: *id005
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: 304:62
-        style:
-          left: 25.0000%
-          top: 86.2295%
-          width: 25.0000%
-          transform: none
-        tap_action: *id006
-        hold_action: *id005
-        entity: light.kitchen
-        title: Toggle Kitchen light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.kitchen
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: 304:62
+          style:
+            left: 25.0000%
+            top: 86.2295%
+            width: 25.0000%
+            transform: none
+          tap_action: *id006
+          hold_action: *id005
+          entity: light.kitchen
+          title: Toggle Kitchen light
       - type: state-label
         entity: light.study
         style:
@@ -3104,18 +3192,26 @@ views:
             opacity: 0.71
           tap_action: *id005
           hold_action: *id005
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: 304:62
-        style:
-          left: 50.0000%
-          top: 86.2295%
-          width: 25.0000%
-          transform: none
-        tap_action: *id006
-        hold_action: *id005
-        entity: light.study
-        title: Toggle Study light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.study
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: 304:62
+          style:
+            left: 50.0000%
+            top: 86.2295%
+            width: 25.0000%
+            transform: none
+          tap_action: *id006
+          hold_action: *id005
+          entity: light.study
+          title: Toggle Study light
       - type: state-label
         entity: light.bedroom
         style:
@@ -3267,18 +3363,26 @@ views:
             opacity: 0.71
           tap_action: *id005
           hold_action: *id005
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: 304:62
-        style:
-          left: 75.0000%
-          top: 86.2295%
-          width: 25.0000%
-          transform: none
-        tap_action: *id006
-        hold_action: *id005
-        entity: light.bedroom
-        title: Toggle Bedroom light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.bedroom
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: 304:62
+          style:
+            left: 75.0000%
+            top: 86.2295%
+            width: 25.0000%
+            transform: none
+          tap_action: *id006
+          hold_action: *id005
+          entity: light.bedroom
+          title: Toggle Bedroom light
       grid_options:
         columns: full
     - type: tile
@@ -3311,8 +3415,7 @@ views:
   - type: grid
     column_span: 1
     visibility:
-    - condition: screen
-      media_query: '(max-width: 735px)'
+    - *id007
     cards:
     - type: picture-elements
       theme: Rooms canvas
@@ -3333,9 +3436,9 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: &id007
+          tap_action: &id008
             action: none
-          hold_action: *id007
+          hold_action: *id008
           dark_mode_image: /local/rooms/phone-room-off-dark.png
       - type: conditional
         conditions:
@@ -3345,7 +3448,7 @@ views:
         - condition: numeric_state
           entity: light.living
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/phone-room-low-light.webp
@@ -3356,8 +3459,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id007
-          hold_action: *id007
+          tap_action: *id008
+          hold_action: *id008
           dark_mode_image: /local/rooms/phone-room-low-dark.webp
       - type: conditional
         conditions:
@@ -3367,7 +3470,7 @@ views:
         - condition: numeric_state
           entity: light.living
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -3379,8 +3482,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id007
-          hold_action: *id007
+          tap_action: *id008
+          hold_action: *id008
           dark_mode_image: /local/rooms/phone-room-mid-dark.webp
       - type: conditional
         conditions:
@@ -3403,8 +3506,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id007
-          hold_action: *id007
+          tap_action: *id008
+          hold_action: *id008
           dark_mode_image: /local/rooms/phone-room-high-dark.webp
       - type: icon
         icon: mdi:arrow-left
@@ -3414,19 +3517,19 @@ views:
           transform: translate(-50%, -50%)
           --mdc-icon-size: 24px
           pointer-events: none
-        tap_action: *id007
-        hold_action: *id007
+        tap_action: *id008
+        hold_action: *id008
       - type: state-label
         entity: light.living
         style:
           left: 13.0814%
           top: 8.2857%
           transform: translate(0%, -50%)
-          font-size: 24px
+          font-size: 22px
           font-weight: 300
           pointer-events: none
-        tap_action: *id007
-        hold_action: *id007
+        tap_action: *id008
+        hold_action: *id008
         attribute: friendly_name
       - type: image
         image: /local/rooms/clear.png
@@ -3439,7 +3542,7 @@ views:
         tap_action:
           action: navigate
           navigation_path: home
-        hold_action: *id007
+        hold_action: *id008
         title: Back to rooms
       - type: conditional
         conditions:
@@ -3455,11 +3558,11 @@ views:
             left: 98.2558%
             top: 8.2857%
             transform: translate(-100%, -50%)
-            font-size: 19px
+            font-size: 18px
             font-weight: 300
             pointer-events: none
-          tap_action: *id007
-          hold_action: *id007
+          tap_action: *id008
+          hold_action: *id008
       - type: conditional
         conditions:
         - condition: state
@@ -3478,13 +3581,20 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id007
-          hold_action: *id007
+          tap_action: *id008
+          hold_action: *id008
       - type: conditional
         conditions:
         - condition: state
           entity: light.living
           state: 'on'
+        - condition: state
+          entity: light.living
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.living_brightness
@@ -3495,13 +3605,20 @@ views:
             font-size: 72px
             font-weight: 200
             pointer-events: none
-          tap_action: *id007
-          hold_action: *id007
+          tap_action: *id008
+          hold_action: *id008
       - type: conditional
         conditions:
         - condition: state
           entity: light.living
           state: 'off'
+        - condition: state
+          entity: light.living
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.living_brightness
@@ -3512,9 +3629,58 @@ views:
             font-size: 72px
             font-weight: 200
             pointer-events: none
-            opacity: 0.45
-          tap_action: *id007
-          hold_action: *id007
+            opacity: 0.6
+          tap_action: *id008
+          hold_action: *id008
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.living
+          state: 'on'
+        - condition: state
+          entity: light.living
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.living
+          style:
+            left: 50.0000%
+            top: 48.0000%
+            transform: translate(-50%, -50%)
+            font-size: 72px
+            font-weight: 200
+            pointer-events: none
+          tap_action: *id008
+          hold_action: *id008
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.living
+          state: 'off'
+        - condition: state
+          entity: light.living
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.living
+          style:
+            left: 50.0000%
+            top: 48.0000%
+            transform: translate(-50%, -50%)
+            font-size: 72px
+            font-weight: 200
+            pointer-events: none
+            opacity: 0.6
+          tap_action: *id008
+          hold_action: *id008
       - type: conditional
         conditions:
         - condition: state
@@ -3533,8 +3699,8 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id007
-          hold_action: *id007
+          tap_action: *id008
+          hold_action: *id008
       - type: conditional
         conditions:
         - condition: state
@@ -3542,6 +3708,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.living
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/minus-light.png
@@ -3558,7 +3731,7 @@ views:
               entity_id: light.living
             data:
               brightness_step_pct: -10
-          hold_action: *id007
+          hold_action: *id008
           dark_mode_image: /local/rooms/minus-dark.png
           title: Dim by 10%
       - type: conditional
@@ -3568,6 +3741,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.living
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/plus-light.png
@@ -3584,7 +3764,7 @@ views:
               entity_id: light.living
             data:
               brightness_step_pct: 10
-          hold_action: *id007
+          hold_action: *id008
           dark_mode_image: /local/rooms/plus-dark.png
           title: Brighten by 10%
       - type: conditional
@@ -3601,8 +3781,8 @@ views:
             transform: translate(-50%, -50%)
             --mdc-icon-size: 22px
             pointer-events: none
-          tap_action: *id007
-          hold_action: *id007
+          tap_action: *id008
+          hold_action: *id008
         - type: state-label
           entity: light.living
           style:
@@ -3612,8 +3792,8 @@ views:
             font-size: 17px
             font-weight: 500
             pointer-events: none
-          tap_action: *id007
-          hold_action: *id007
+          tap_action: *id008
+          hold_action: *id008
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -3630,8 +3810,8 @@ views:
             --mdc-icon-size: 22px
             pointer-events: none
             opacity: 0.71
-          tap_action: *id007
-          hold_action: *id007
+          tap_action: *id008
+          hold_action: *id008
         - type: state-label
           entity: light.living
           style:
@@ -3642,8 +3822,8 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id007
-          hold_action: *id007
+          tap_action: *id008
+          hold_action: *id008
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -3663,22 +3843,30 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id007
-          hold_action: *id007
+          tap_action: *id008
+          hold_action: *id008
           prefix: 'Light · '
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: '200:50'
-        style:
-          left: 20.9302%
-          top: 85.4286%
-          width: 58.1395%
-          transform: none
-        tap_action:
-          action: toggle
-        hold_action: *id007
-        entity: light.living
-        title: Toggle Living room light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.living
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: '200:50'
+          style:
+            left: 20.9302%
+            top: 85.4286%
+            width: 58.1395%
+            transform: none
+          tap_action:
+            action: toggle
+          hold_action: *id008
+          entity: light.living
+          title: Toggle Living room light
       grid_options:
         columns: full
     - type: tile
@@ -3705,8 +3893,7 @@ views:
   - type: grid
     column_span: 2
     visibility:
-    - condition: screen
-      media_query: '(min-width: 736px) and (max-width: 1087px)'
+    - *id009
     cards:
     - type: picture-elements
       theme: Rooms canvas
@@ -3727,9 +3914,9 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: &id008
+          tap_action: &id010
             action: none
-          hold_action: *id008
+          hold_action: *id010
           dark_mode_image: /local/rooms/s1-room-off-dark.png
       - type: conditional
         conditions:
@@ -3739,7 +3926,7 @@ views:
         - condition: numeric_state
           entity: light.living
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/s1-room-low-light.webp
@@ -3750,8 +3937,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id008
-          hold_action: *id008
+          tap_action: *id010
+          hold_action: *id010
           dark_mode_image: /local/rooms/s1-room-low-dark.webp
       - type: conditional
         conditions:
@@ -3761,7 +3948,7 @@ views:
         - condition: numeric_state
           entity: light.living
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -3773,8 +3960,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id008
-          hold_action: *id008
+          tap_action: *id010
+          hold_action: *id010
           dark_mode_image: /local/rooms/s1-room-mid-dark.webp
       - type: conditional
         conditions:
@@ -3797,8 +3984,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id008
-          hold_action: *id008
+          tap_action: *id010
+          hold_action: *id010
           dark_mode_image: /local/rooms/s1-room-high-dark.webp
       - type: icon
         icon: mdi:arrow-left
@@ -3808,8 +3995,8 @@ views:
           transform: translate(-50%, -50%)
           --mdc-icon-size: 28px
           pointer-events: none
-        tap_action: *id008
-        hold_action: *id008
+        tap_action: *id010
+        hold_action: *id010
       - type: state-label
         entity: light.living
         style:
@@ -3819,8 +4006,8 @@ views:
           font-size: 32px
           font-weight: 300
           pointer-events: none
-        tap_action: *id008
-        hold_action: *id008
+        tap_action: *id010
+        hold_action: *id010
         attribute: friendly_name
       - type: image
         image: /local/rooms/clear.png
@@ -3833,7 +4020,7 @@ views:
         tap_action:
           action: navigate
           navigation_path: home
-        hold_action: *id008
+        hold_action: *id010
         title: Back to rooms
       - type: conditional
         conditions:
@@ -3852,8 +4039,8 @@ views:
             font-size: 24px
             font-weight: 300
             pointer-events: none
-          tap_action: *id008
-          hold_action: *id008
+          tap_action: *id010
+          hold_action: *id010
       - type: conditional
         conditions:
         - condition: state
@@ -3872,13 +4059,20 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id008
-          hold_action: *id008
+          tap_action: *id010
+          hold_action: *id010
       - type: conditional
         conditions:
         - condition: state
           entity: light.living
           state: 'on'
+        - condition: state
+          entity: light.living
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.living_brightness
@@ -3889,13 +4083,20 @@ views:
             font-size: 106px
             font-weight: 200
             pointer-events: none
-          tap_action: *id008
-          hold_action: *id008
+          tap_action: *id010
+          hold_action: *id010
       - type: conditional
         conditions:
         - condition: state
           entity: light.living
           state: 'off'
+        - condition: state
+          entity: light.living
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.living_brightness
@@ -3906,9 +4107,58 @@ views:
             font-size: 106px
             font-weight: 200
             pointer-events: none
-            opacity: 0.45
-          tap_action: *id008
-          hold_action: *id008
+            opacity: 0.6
+          tap_action: *id010
+          hold_action: *id010
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.living
+          state: 'on'
+        - condition: state
+          entity: light.living
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.living
+          style:
+            left: 50.0000%
+            top: 51.9608%
+            transform: translate(-50%, -50%)
+            font-size: 106px
+            font-weight: 200
+            pointer-events: none
+          tap_action: *id010
+          hold_action: *id010
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.living
+          state: 'off'
+        - condition: state
+          entity: light.living
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.living
+          style:
+            left: 50.0000%
+            top: 51.9608%
+            transform: translate(-50%, -50%)
+            font-size: 106px
+            font-weight: 200
+            pointer-events: none
+            opacity: 0.6
+          tap_action: *id010
+          hold_action: *id010
       - type: conditional
         conditions:
         - condition: state
@@ -3927,8 +4177,8 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id008
-          hold_action: *id008
+          tap_action: *id010
+          hold_action: *id010
       - type: conditional
         conditions:
         - condition: state
@@ -3936,6 +4186,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.living
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/minus-light.png
@@ -3952,7 +4209,7 @@ views:
               entity_id: light.living
             data:
               brightness_step_pct: -10
-          hold_action: *id008
+          hold_action: *id010
           dark_mode_image: /local/rooms/minus-dark.png
           title: Dim by 10%
       - type: conditional
@@ -3962,6 +4219,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.living
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/plus-light.png
@@ -3978,7 +4242,7 @@ views:
               entity_id: light.living
             data:
               brightness_step_pct: 10
-          hold_action: *id008
+          hold_action: *id010
           dark_mode_image: /local/rooms/plus-dark.png
           title: Brighten by 10%
       - type: conditional
@@ -3995,8 +4259,8 @@ views:
             transform: translate(-50%, -50%)
             --mdc-icon-size: 22px
             pointer-events: none
-          tap_action: *id008
-          hold_action: *id008
+          tap_action: *id010
+          hold_action: *id010
         - type: state-label
           entity: light.living
           style:
@@ -4006,8 +4270,8 @@ views:
             font-size: 17px
             font-weight: 500
             pointer-events: none
-          tap_action: *id008
-          hold_action: *id008
+          tap_action: *id010
+          hold_action: *id010
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -4024,8 +4288,8 @@ views:
             --mdc-icon-size: 22px
             pointer-events: none
             opacity: 0.71
-          tap_action: *id008
-          hold_action: *id008
+          tap_action: *id010
+          hold_action: *id010
         - type: state-label
           entity: light.living
           style:
@@ -4036,8 +4300,8 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id008
-          hold_action: *id008
+          tap_action: *id010
+          hold_action: *id010
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -4057,22 +4321,30 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id008
-          hold_action: *id008
+          tap_action: *id010
+          hold_action: *id010
           prefix: 'Light · '
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: '200:51'
-        style:
-          left: 38.8393%
-          top: 82.0261%
-          width: 22.3214%
-          transform: none
-        tap_action:
-          action: toggle
-        hold_action: *id008
-        entity: light.living
-        title: Toggle Living room light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.living
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: '200:51'
+          style:
+            left: 38.8393%
+            top: 82.0261%
+            width: 22.3214%
+            transform: none
+          tap_action:
+            action: toggle
+          hold_action: *id010
+          entity: light.living
+          title: Toggle Living room light
       grid_options:
         columns: full
     - type: tile
@@ -4099,8 +4371,7 @@ views:
   - type: grid
     column_span: 3
     visibility:
-    - condition: screen
-      media_query: '(min-width: 1088px)'
+    - *id011
     cards:
     - type: picture-elements
       theme: Rooms canvas
@@ -4121,9 +4392,9 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: &id009
+          tap_action: &id012
             action: none
-          hold_action: *id009
+          hold_action: *id012
           dark_mode_image: /local/rooms/xl-room-off-dark.png
       - type: conditional
         conditions:
@@ -4133,7 +4404,7 @@ views:
         - condition: numeric_state
           entity: light.living
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/xl-room-low-light.webp
@@ -4144,8 +4415,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id009
-          hold_action: *id009
+          tap_action: *id012
+          hold_action: *id012
           dark_mode_image: /local/rooms/xl-room-low-dark.webp
       - type: conditional
         conditions:
@@ -4155,7 +4426,7 @@ views:
         - condition: numeric_state
           entity: light.living
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -4167,8 +4438,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id009
-          hold_action: *id009
+          tap_action: *id012
+          hold_action: *id012
           dark_mode_image: /local/rooms/xl-room-mid-dark.webp
       - type: conditional
         conditions:
@@ -4191,8 +4462,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id009
-          hold_action: *id009
+          tap_action: *id012
+          hold_action: *id012
           dark_mode_image: /local/rooms/xl-room-high-dark.webp
       - type: icon
         icon: mdi:arrow-left
@@ -4202,8 +4473,8 @@ views:
           transform: translate(-50%, -50%)
           --mdc-icon-size: 28px
           pointer-events: none
-        tap_action: *id009
-        hold_action: *id009
+        tap_action: *id012
+        hold_action: *id012
       - type: state-label
         entity: light.living
         style:
@@ -4213,8 +4484,8 @@ views:
           font-size: 39px
           font-weight: 300
           pointer-events: none
-        tap_action: *id009
-        hold_action: *id009
+        tap_action: *id012
+        hold_action: *id012
         attribute: friendly_name
       - type: image
         image: /local/rooms/clear.png
@@ -4227,7 +4498,7 @@ views:
         tap_action:
           action: navigate
           navigation_path: home
-        hold_action: *id009
+        hold_action: *id012
         title: Back to rooms
       - type: conditional
         conditions:
@@ -4246,8 +4517,8 @@ views:
             font-size: 30px
             font-weight: 300
             pointer-events: none
-          tap_action: *id009
-          hold_action: *id009
+          tap_action: *id012
+          hold_action: *id012
       - type: conditional
         conditions:
         - condition: state
@@ -4266,13 +4537,20 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id009
-          hold_action: *id009
+          tap_action: *id012
+          hold_action: *id012
       - type: conditional
         conditions:
         - condition: state
           entity: light.living
           state: 'on'
+        - condition: state
+          entity: light.living
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.living_brightness
@@ -4283,13 +4561,20 @@ views:
             font-size: 176px
             font-weight: 200
             pointer-events: none
-          tap_action: *id009
-          hold_action: *id009
+          tap_action: *id012
+          hold_action: *id012
       - type: conditional
         conditions:
         - condition: state
           entity: light.living
           state: 'off'
+        - condition: state
+          entity: light.living
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.living_brightness
@@ -4300,9 +4585,58 @@ views:
             font-size: 176px
             font-weight: 200
             pointer-events: none
-            opacity: 0.45
-          tap_action: *id009
-          hold_action: *id009
+            opacity: 0.6
+          tap_action: *id012
+          hold_action: *id012
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.living
+          state: 'on'
+        - condition: state
+          entity: light.living
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.living
+          style:
+            left: 50.0000%
+            top: 52.1311%
+            transform: translate(-50%, -50%)
+            font-size: 176px
+            font-weight: 200
+            pointer-events: none
+          tap_action: *id012
+          hold_action: *id012
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.living
+          state: 'off'
+        - condition: state
+          entity: light.living
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.living
+          style:
+            left: 50.0000%
+            top: 52.1311%
+            transform: translate(-50%, -50%)
+            font-size: 176px
+            font-weight: 200
+            pointer-events: none
+            opacity: 0.6
+          tap_action: *id012
+          hold_action: *id012
       - type: conditional
         conditions:
         - condition: state
@@ -4321,8 +4655,8 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id009
-          hold_action: *id009
+          tap_action: *id012
+          hold_action: *id012
       - type: conditional
         conditions:
         - condition: state
@@ -4330,6 +4664,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.living
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/minus-light.png
@@ -4346,7 +4687,7 @@ views:
               entity_id: light.living
             data:
               brightness_step_pct: -10
-          hold_action: *id009
+          hold_action: *id012
           dark_mode_image: /local/rooms/minus-dark.png
           title: Dim by 10%
       - type: conditional
@@ -4356,6 +4697,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.living
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/plus-light.png
@@ -4372,7 +4720,7 @@ views:
               entity_id: light.living
             data:
               brightness_step_pct: 10
-          hold_action: *id009
+          hold_action: *id012
           dark_mode_image: /local/rooms/plus-dark.png
           title: Brighten by 10%
       - type: conditional
@@ -4389,8 +4737,8 @@ views:
             transform: translate(-50%, -50%)
             --mdc-icon-size: 24px
             pointer-events: none
-          tap_action: *id009
-          hold_action: *id009
+          tap_action: *id012
+          hold_action: *id012
         - type: state-label
           entity: light.living
           style:
@@ -4400,8 +4748,8 @@ views:
             font-size: 21px
             font-weight: 500
             pointer-events: none
-          tap_action: *id009
-          hold_action: *id009
+          tap_action: *id012
+          hold_action: *id012
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -4418,8 +4766,8 @@ views:
             --mdc-icon-size: 24px
             pointer-events: none
             opacity: 0.71
-          tap_action: *id009
-          hold_action: *id009
+          tap_action: *id012
+          hold_action: *id012
         - type: state-label
           entity: light.living
           style:
@@ -4430,8 +4778,8 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id009
-          hold_action: *id009
+          tap_action: *id012
+          hold_action: *id012
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -4451,22 +4799,30 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id009
-          hold_action: *id009
+          tap_action: *id012
+          hold_action: *id012
           prefix: 'Light · '
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: 200:61
-        style:
-          left: 41.7763%
-          top: 87.3770%
-          width: 16.4474%
-          transform: none
-        tap_action:
-          action: toggle
-        hold_action: *id009
-        entity: light.living
-        title: Toggle Living room light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.living
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: 200:61
+          style:
+            left: 41.7763%
+            top: 87.3770%
+            width: 16.4474%
+            transform: none
+          tap_action:
+            action: toggle
+          hold_action: *id012
+          entity: light.living
+          title: Toggle Living room light
       grid_options:
         columns: full
     - type: tile
@@ -4498,8 +4854,7 @@ views:
   - type: grid
     column_span: 1
     visibility:
-    - condition: screen
-      media_query: '(max-width: 735px)'
+    - *id007
     cards:
     - type: picture-elements
       theme: Rooms canvas
@@ -4520,9 +4875,9 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: &id010
+          tap_action: &id013
             action: none
-          hold_action: *id010
+          hold_action: *id013
           dark_mode_image: /local/rooms/phone-room-off-dark.png
       - type: conditional
         conditions:
@@ -4532,7 +4887,7 @@ views:
         - condition: numeric_state
           entity: light.kitchen
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/phone-room-low-light.webp
@@ -4543,8 +4898,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id010
-          hold_action: *id010
+          tap_action: *id013
+          hold_action: *id013
           dark_mode_image: /local/rooms/phone-room-low-dark.webp
       - type: conditional
         conditions:
@@ -4554,7 +4909,7 @@ views:
         - condition: numeric_state
           entity: light.kitchen
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -4566,8 +4921,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id010
-          hold_action: *id010
+          tap_action: *id013
+          hold_action: *id013
           dark_mode_image: /local/rooms/phone-room-mid-dark.webp
       - type: conditional
         conditions:
@@ -4590,8 +4945,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id010
-          hold_action: *id010
+          tap_action: *id013
+          hold_action: *id013
           dark_mode_image: /local/rooms/phone-room-high-dark.webp
       - type: icon
         icon: mdi:arrow-left
@@ -4601,19 +4956,19 @@ views:
           transform: translate(-50%, -50%)
           --mdc-icon-size: 24px
           pointer-events: none
-        tap_action: *id010
-        hold_action: *id010
+        tap_action: *id013
+        hold_action: *id013
       - type: state-label
         entity: light.kitchen
         style:
           left: 13.0814%
           top: 8.2857%
           transform: translate(0%, -50%)
-          font-size: 24px
+          font-size: 22px
           font-weight: 300
           pointer-events: none
-        tap_action: *id010
-        hold_action: *id010
+        tap_action: *id013
+        hold_action: *id013
         attribute: friendly_name
       - type: image
         image: /local/rooms/clear.png
@@ -4626,7 +4981,7 @@ views:
         tap_action:
           action: navigate
           navigation_path: home
-        hold_action: *id010
+        hold_action: *id013
         title: Back to rooms
       - type: conditional
         conditions:
@@ -4642,11 +4997,11 @@ views:
             left: 98.2558%
             top: 8.2857%
             transform: translate(-100%, -50%)
-            font-size: 19px
+            font-size: 18px
             font-weight: 300
             pointer-events: none
-          tap_action: *id010
-          hold_action: *id010
+          tap_action: *id013
+          hold_action: *id013
       - type: conditional
         conditions:
         - condition: state
@@ -4665,13 +5020,20 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id010
-          hold_action: *id010
+          tap_action: *id013
+          hold_action: *id013
       - type: conditional
         conditions:
         - condition: state
           entity: light.kitchen
           state: 'on'
+        - condition: state
+          entity: light.kitchen
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.kitchen_brightness
@@ -4682,13 +5044,20 @@ views:
             font-size: 72px
             font-weight: 200
             pointer-events: none
-          tap_action: *id010
-          hold_action: *id010
+          tap_action: *id013
+          hold_action: *id013
       - type: conditional
         conditions:
         - condition: state
           entity: light.kitchen
           state: 'off'
+        - condition: state
+          entity: light.kitchen
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.kitchen_brightness
@@ -4699,9 +5068,58 @@ views:
             font-size: 72px
             font-weight: 200
             pointer-events: none
-            opacity: 0.45
-          tap_action: *id010
-          hold_action: *id010
+            opacity: 0.6
+          tap_action: *id013
+          hold_action: *id013
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.kitchen
+          state: 'on'
+        - condition: state
+          entity: light.kitchen
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.kitchen
+          style:
+            left: 50.0000%
+            top: 48.0000%
+            transform: translate(-50%, -50%)
+            font-size: 72px
+            font-weight: 200
+            pointer-events: none
+          tap_action: *id013
+          hold_action: *id013
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.kitchen
+          state: 'off'
+        - condition: state
+          entity: light.kitchen
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.kitchen
+          style:
+            left: 50.0000%
+            top: 48.0000%
+            transform: translate(-50%, -50%)
+            font-size: 72px
+            font-weight: 200
+            pointer-events: none
+            opacity: 0.6
+          tap_action: *id013
+          hold_action: *id013
       - type: conditional
         conditions:
         - condition: state
@@ -4720,8 +5138,8 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id010
-          hold_action: *id010
+          tap_action: *id013
+          hold_action: *id013
       - type: conditional
         conditions:
         - condition: state
@@ -4729,6 +5147,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.kitchen
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/minus-light.png
@@ -4745,7 +5170,7 @@ views:
               entity_id: light.kitchen
             data:
               brightness_step_pct: -10
-          hold_action: *id010
+          hold_action: *id013
           dark_mode_image: /local/rooms/minus-dark.png
           title: Dim by 10%
       - type: conditional
@@ -4755,6 +5180,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.kitchen
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/plus-light.png
@@ -4771,7 +5203,7 @@ views:
               entity_id: light.kitchen
             data:
               brightness_step_pct: 10
-          hold_action: *id010
+          hold_action: *id013
           dark_mode_image: /local/rooms/plus-dark.png
           title: Brighten by 10%
       - type: conditional
@@ -4788,8 +5220,8 @@ views:
             transform: translate(-50%, -50%)
             --mdc-icon-size: 22px
             pointer-events: none
-          tap_action: *id010
-          hold_action: *id010
+          tap_action: *id013
+          hold_action: *id013
         - type: state-label
           entity: light.kitchen
           style:
@@ -4799,8 +5231,8 @@ views:
             font-size: 17px
             font-weight: 500
             pointer-events: none
-          tap_action: *id010
-          hold_action: *id010
+          tap_action: *id013
+          hold_action: *id013
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -4817,8 +5249,8 @@ views:
             --mdc-icon-size: 22px
             pointer-events: none
             opacity: 0.71
-          tap_action: *id010
-          hold_action: *id010
+          tap_action: *id013
+          hold_action: *id013
         - type: state-label
           entity: light.kitchen
           style:
@@ -4829,8 +5261,8 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id010
-          hold_action: *id010
+          tap_action: *id013
+          hold_action: *id013
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -4850,22 +5282,30 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id010
-          hold_action: *id010
+          tap_action: *id013
+          hold_action: *id013
           prefix: 'Light · '
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: '200:50'
-        style:
-          left: 20.9302%
-          top: 85.4286%
-          width: 58.1395%
-          transform: none
-        tap_action:
-          action: toggle
-        hold_action: *id010
-        entity: light.kitchen
-        title: Toggle Kitchen light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.kitchen
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: '200:50'
+          style:
+            left: 20.9302%
+            top: 85.4286%
+            width: 58.1395%
+            transform: none
+          tap_action:
+            action: toggle
+          hold_action: *id013
+          entity: light.kitchen
+          title: Toggle Kitchen light
       grid_options:
         columns: full
     - type: tile
@@ -4892,8 +5332,7 @@ views:
   - type: grid
     column_span: 2
     visibility:
-    - condition: screen
-      media_query: '(min-width: 736px) and (max-width: 1087px)'
+    - *id009
     cards:
     - type: picture-elements
       theme: Rooms canvas
@@ -4914,9 +5353,9 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: &id011
+          tap_action: &id014
             action: none
-          hold_action: *id011
+          hold_action: *id014
           dark_mode_image: /local/rooms/s1-room-off-dark.png
       - type: conditional
         conditions:
@@ -4926,7 +5365,7 @@ views:
         - condition: numeric_state
           entity: light.kitchen
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/s1-room-low-light.webp
@@ -4937,8 +5376,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id011
-          hold_action: *id011
+          tap_action: *id014
+          hold_action: *id014
           dark_mode_image: /local/rooms/s1-room-low-dark.webp
       - type: conditional
         conditions:
@@ -4948,7 +5387,7 @@ views:
         - condition: numeric_state
           entity: light.kitchen
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -4960,8 +5399,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id011
-          hold_action: *id011
+          tap_action: *id014
+          hold_action: *id014
           dark_mode_image: /local/rooms/s1-room-mid-dark.webp
       - type: conditional
         conditions:
@@ -4984,8 +5423,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id011
-          hold_action: *id011
+          tap_action: *id014
+          hold_action: *id014
           dark_mode_image: /local/rooms/s1-room-high-dark.webp
       - type: icon
         icon: mdi:arrow-left
@@ -4995,8 +5434,8 @@ views:
           transform: translate(-50%, -50%)
           --mdc-icon-size: 28px
           pointer-events: none
-        tap_action: *id011
-        hold_action: *id011
+        tap_action: *id014
+        hold_action: *id014
       - type: state-label
         entity: light.kitchen
         style:
@@ -5006,8 +5445,8 @@ views:
           font-size: 32px
           font-weight: 300
           pointer-events: none
-        tap_action: *id011
-        hold_action: *id011
+        tap_action: *id014
+        hold_action: *id014
         attribute: friendly_name
       - type: image
         image: /local/rooms/clear.png
@@ -5020,7 +5459,7 @@ views:
         tap_action:
           action: navigate
           navigation_path: home
-        hold_action: *id011
+        hold_action: *id014
         title: Back to rooms
       - type: conditional
         conditions:
@@ -5039,8 +5478,8 @@ views:
             font-size: 24px
             font-weight: 300
             pointer-events: none
-          tap_action: *id011
-          hold_action: *id011
+          tap_action: *id014
+          hold_action: *id014
       - type: conditional
         conditions:
         - condition: state
@@ -5059,13 +5498,20 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id011
-          hold_action: *id011
+          tap_action: *id014
+          hold_action: *id014
       - type: conditional
         conditions:
         - condition: state
           entity: light.kitchen
           state: 'on'
+        - condition: state
+          entity: light.kitchen
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.kitchen_brightness
@@ -5076,13 +5522,20 @@ views:
             font-size: 106px
             font-weight: 200
             pointer-events: none
-          tap_action: *id011
-          hold_action: *id011
+          tap_action: *id014
+          hold_action: *id014
       - type: conditional
         conditions:
         - condition: state
           entity: light.kitchen
           state: 'off'
+        - condition: state
+          entity: light.kitchen
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.kitchen_brightness
@@ -5093,9 +5546,58 @@ views:
             font-size: 106px
             font-weight: 200
             pointer-events: none
-            opacity: 0.45
-          tap_action: *id011
-          hold_action: *id011
+            opacity: 0.6
+          tap_action: *id014
+          hold_action: *id014
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.kitchen
+          state: 'on'
+        - condition: state
+          entity: light.kitchen
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.kitchen
+          style:
+            left: 50.0000%
+            top: 51.9608%
+            transform: translate(-50%, -50%)
+            font-size: 106px
+            font-weight: 200
+            pointer-events: none
+          tap_action: *id014
+          hold_action: *id014
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.kitchen
+          state: 'off'
+        - condition: state
+          entity: light.kitchen
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.kitchen
+          style:
+            left: 50.0000%
+            top: 51.9608%
+            transform: translate(-50%, -50%)
+            font-size: 106px
+            font-weight: 200
+            pointer-events: none
+            opacity: 0.6
+          tap_action: *id014
+          hold_action: *id014
       - type: conditional
         conditions:
         - condition: state
@@ -5114,8 +5616,8 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id011
-          hold_action: *id011
+          tap_action: *id014
+          hold_action: *id014
       - type: conditional
         conditions:
         - condition: state
@@ -5123,6 +5625,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.kitchen
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/minus-light.png
@@ -5139,7 +5648,7 @@ views:
               entity_id: light.kitchen
             data:
               brightness_step_pct: -10
-          hold_action: *id011
+          hold_action: *id014
           dark_mode_image: /local/rooms/minus-dark.png
           title: Dim by 10%
       - type: conditional
@@ -5149,6 +5658,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.kitchen
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/plus-light.png
@@ -5165,7 +5681,7 @@ views:
               entity_id: light.kitchen
             data:
               brightness_step_pct: 10
-          hold_action: *id011
+          hold_action: *id014
           dark_mode_image: /local/rooms/plus-dark.png
           title: Brighten by 10%
       - type: conditional
@@ -5182,8 +5698,8 @@ views:
             transform: translate(-50%, -50%)
             --mdc-icon-size: 22px
             pointer-events: none
-          tap_action: *id011
-          hold_action: *id011
+          tap_action: *id014
+          hold_action: *id014
         - type: state-label
           entity: light.kitchen
           style:
@@ -5193,8 +5709,8 @@ views:
             font-size: 17px
             font-weight: 500
             pointer-events: none
-          tap_action: *id011
-          hold_action: *id011
+          tap_action: *id014
+          hold_action: *id014
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -5211,8 +5727,8 @@ views:
             --mdc-icon-size: 22px
             pointer-events: none
             opacity: 0.71
-          tap_action: *id011
-          hold_action: *id011
+          tap_action: *id014
+          hold_action: *id014
         - type: state-label
           entity: light.kitchen
           style:
@@ -5223,8 +5739,8 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id011
-          hold_action: *id011
+          tap_action: *id014
+          hold_action: *id014
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -5244,22 +5760,30 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id011
-          hold_action: *id011
+          tap_action: *id014
+          hold_action: *id014
           prefix: 'Light · '
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: '200:51'
-        style:
-          left: 38.8393%
-          top: 82.0261%
-          width: 22.3214%
-          transform: none
-        tap_action:
-          action: toggle
-        hold_action: *id011
-        entity: light.kitchen
-        title: Toggle Kitchen light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.kitchen
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: '200:51'
+          style:
+            left: 38.8393%
+            top: 82.0261%
+            width: 22.3214%
+            transform: none
+          tap_action:
+            action: toggle
+          hold_action: *id014
+          entity: light.kitchen
+          title: Toggle Kitchen light
       grid_options:
         columns: full
     - type: tile
@@ -5286,8 +5810,7 @@ views:
   - type: grid
     column_span: 3
     visibility:
-    - condition: screen
-      media_query: '(min-width: 1088px)'
+    - *id011
     cards:
     - type: picture-elements
       theme: Rooms canvas
@@ -5308,9 +5831,9 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: &id012
+          tap_action: &id015
             action: none
-          hold_action: *id012
+          hold_action: *id015
           dark_mode_image: /local/rooms/xl-room-off-dark.png
       - type: conditional
         conditions:
@@ -5320,7 +5843,7 @@ views:
         - condition: numeric_state
           entity: light.kitchen
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/xl-room-low-light.webp
@@ -5331,8 +5854,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id012
-          hold_action: *id012
+          tap_action: *id015
+          hold_action: *id015
           dark_mode_image: /local/rooms/xl-room-low-dark.webp
       - type: conditional
         conditions:
@@ -5342,7 +5865,7 @@ views:
         - condition: numeric_state
           entity: light.kitchen
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -5354,8 +5877,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id012
-          hold_action: *id012
+          tap_action: *id015
+          hold_action: *id015
           dark_mode_image: /local/rooms/xl-room-mid-dark.webp
       - type: conditional
         conditions:
@@ -5378,8 +5901,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id012
-          hold_action: *id012
+          tap_action: *id015
+          hold_action: *id015
           dark_mode_image: /local/rooms/xl-room-high-dark.webp
       - type: icon
         icon: mdi:arrow-left
@@ -5389,8 +5912,8 @@ views:
           transform: translate(-50%, -50%)
           --mdc-icon-size: 28px
           pointer-events: none
-        tap_action: *id012
-        hold_action: *id012
+        tap_action: *id015
+        hold_action: *id015
       - type: state-label
         entity: light.kitchen
         style:
@@ -5400,8 +5923,8 @@ views:
           font-size: 39px
           font-weight: 300
           pointer-events: none
-        tap_action: *id012
-        hold_action: *id012
+        tap_action: *id015
+        hold_action: *id015
         attribute: friendly_name
       - type: image
         image: /local/rooms/clear.png
@@ -5414,7 +5937,7 @@ views:
         tap_action:
           action: navigate
           navigation_path: home
-        hold_action: *id012
+        hold_action: *id015
         title: Back to rooms
       - type: conditional
         conditions:
@@ -5433,8 +5956,8 @@ views:
             font-size: 30px
             font-weight: 300
             pointer-events: none
-          tap_action: *id012
-          hold_action: *id012
+          tap_action: *id015
+          hold_action: *id015
       - type: conditional
         conditions:
         - condition: state
@@ -5453,13 +5976,20 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id012
-          hold_action: *id012
+          tap_action: *id015
+          hold_action: *id015
       - type: conditional
         conditions:
         - condition: state
           entity: light.kitchen
           state: 'on'
+        - condition: state
+          entity: light.kitchen
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.kitchen_brightness
@@ -5470,13 +6000,20 @@ views:
             font-size: 176px
             font-weight: 200
             pointer-events: none
-          tap_action: *id012
-          hold_action: *id012
+          tap_action: *id015
+          hold_action: *id015
       - type: conditional
         conditions:
         - condition: state
           entity: light.kitchen
           state: 'off'
+        - condition: state
+          entity: light.kitchen
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.kitchen_brightness
@@ -5487,9 +6024,58 @@ views:
             font-size: 176px
             font-weight: 200
             pointer-events: none
-            opacity: 0.45
-          tap_action: *id012
-          hold_action: *id012
+            opacity: 0.6
+          tap_action: *id015
+          hold_action: *id015
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.kitchen
+          state: 'on'
+        - condition: state
+          entity: light.kitchen
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.kitchen
+          style:
+            left: 50.0000%
+            top: 52.1311%
+            transform: translate(-50%, -50%)
+            font-size: 176px
+            font-weight: 200
+            pointer-events: none
+          tap_action: *id015
+          hold_action: *id015
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.kitchen
+          state: 'off'
+        - condition: state
+          entity: light.kitchen
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.kitchen
+          style:
+            left: 50.0000%
+            top: 52.1311%
+            transform: translate(-50%, -50%)
+            font-size: 176px
+            font-weight: 200
+            pointer-events: none
+            opacity: 0.6
+          tap_action: *id015
+          hold_action: *id015
       - type: conditional
         conditions:
         - condition: state
@@ -5508,8 +6094,8 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id012
-          hold_action: *id012
+          tap_action: *id015
+          hold_action: *id015
       - type: conditional
         conditions:
         - condition: state
@@ -5517,6 +6103,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.kitchen
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/minus-light.png
@@ -5533,7 +6126,7 @@ views:
               entity_id: light.kitchen
             data:
               brightness_step_pct: -10
-          hold_action: *id012
+          hold_action: *id015
           dark_mode_image: /local/rooms/minus-dark.png
           title: Dim by 10%
       - type: conditional
@@ -5543,6 +6136,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.kitchen
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/plus-light.png
@@ -5559,7 +6159,7 @@ views:
               entity_id: light.kitchen
             data:
               brightness_step_pct: 10
-          hold_action: *id012
+          hold_action: *id015
           dark_mode_image: /local/rooms/plus-dark.png
           title: Brighten by 10%
       - type: conditional
@@ -5576,8 +6176,8 @@ views:
             transform: translate(-50%, -50%)
             --mdc-icon-size: 24px
             pointer-events: none
-          tap_action: *id012
-          hold_action: *id012
+          tap_action: *id015
+          hold_action: *id015
         - type: state-label
           entity: light.kitchen
           style:
@@ -5587,8 +6187,8 @@ views:
             font-size: 21px
             font-weight: 500
             pointer-events: none
-          tap_action: *id012
-          hold_action: *id012
+          tap_action: *id015
+          hold_action: *id015
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -5605,8 +6205,8 @@ views:
             --mdc-icon-size: 24px
             pointer-events: none
             opacity: 0.71
-          tap_action: *id012
-          hold_action: *id012
+          tap_action: *id015
+          hold_action: *id015
         - type: state-label
           entity: light.kitchen
           style:
@@ -5617,8 +6217,8 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id012
-          hold_action: *id012
+          tap_action: *id015
+          hold_action: *id015
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -5638,22 +6238,30 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id012
-          hold_action: *id012
+          tap_action: *id015
+          hold_action: *id015
           prefix: 'Light · '
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: 200:61
-        style:
-          left: 41.7763%
-          top: 87.3770%
-          width: 16.4474%
-          transform: none
-        tap_action:
-          action: toggle
-        hold_action: *id012
-        entity: light.kitchen
-        title: Toggle Kitchen light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.kitchen
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: 200:61
+          style:
+            left: 41.7763%
+            top: 87.3770%
+            width: 16.4474%
+            transform: none
+          tap_action:
+            action: toggle
+          hold_action: *id015
+          entity: light.kitchen
+          title: Toggle Kitchen light
       grid_options:
         columns: full
     - type: tile
@@ -5685,8 +6293,7 @@ views:
   - type: grid
     column_span: 1
     visibility:
-    - condition: screen
-      media_query: '(max-width: 735px)'
+    - *id007
     cards:
     - type: picture-elements
       theme: Rooms canvas
@@ -5707,9 +6314,9 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: &id013
+          tap_action: &id016
             action: none
-          hold_action: *id013
+          hold_action: *id016
           dark_mode_image: /local/rooms/phone-room-off-dark.png
       - type: conditional
         conditions:
@@ -5719,7 +6326,7 @@ views:
         - condition: numeric_state
           entity: light.study
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/phone-room-low-light.webp
@@ -5730,8 +6337,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id013
-          hold_action: *id013
+          tap_action: *id016
+          hold_action: *id016
           dark_mode_image: /local/rooms/phone-room-low-dark.webp
       - type: conditional
         conditions:
@@ -5741,7 +6348,7 @@ views:
         - condition: numeric_state
           entity: light.study
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -5753,8 +6360,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id013
-          hold_action: *id013
+          tap_action: *id016
+          hold_action: *id016
           dark_mode_image: /local/rooms/phone-room-mid-dark.webp
       - type: conditional
         conditions:
@@ -5777,8 +6384,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id013
-          hold_action: *id013
+          tap_action: *id016
+          hold_action: *id016
           dark_mode_image: /local/rooms/phone-room-high-dark.webp
       - type: icon
         icon: mdi:arrow-left
@@ -5788,19 +6395,19 @@ views:
           transform: translate(-50%, -50%)
           --mdc-icon-size: 24px
           pointer-events: none
-        tap_action: *id013
-        hold_action: *id013
+        tap_action: *id016
+        hold_action: *id016
       - type: state-label
         entity: light.study
         style:
           left: 13.0814%
           top: 8.2857%
           transform: translate(0%, -50%)
-          font-size: 24px
+          font-size: 22px
           font-weight: 300
           pointer-events: none
-        tap_action: *id013
-        hold_action: *id013
+        tap_action: *id016
+        hold_action: *id016
         attribute: friendly_name
       - type: image
         image: /local/rooms/clear.png
@@ -5813,7 +6420,7 @@ views:
         tap_action:
           action: navigate
           navigation_path: home
-        hold_action: *id013
+        hold_action: *id016
         title: Back to rooms
       - type: conditional
         conditions:
@@ -5829,11 +6436,11 @@ views:
             left: 98.2558%
             top: 8.2857%
             transform: translate(-100%, -50%)
-            font-size: 19px
+            font-size: 18px
             font-weight: 300
             pointer-events: none
-          tap_action: *id013
-          hold_action: *id013
+          tap_action: *id016
+          hold_action: *id016
       - type: conditional
         conditions:
         - condition: state
@@ -5852,13 +6459,20 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id013
-          hold_action: *id013
+          tap_action: *id016
+          hold_action: *id016
       - type: conditional
         conditions:
         - condition: state
           entity: light.study
           state: 'on'
+        - condition: state
+          entity: light.study
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.study_brightness
@@ -5869,13 +6483,20 @@ views:
             font-size: 72px
             font-weight: 200
             pointer-events: none
-          tap_action: *id013
-          hold_action: *id013
+          tap_action: *id016
+          hold_action: *id016
       - type: conditional
         conditions:
         - condition: state
           entity: light.study
           state: 'off'
+        - condition: state
+          entity: light.study
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.study_brightness
@@ -5886,9 +6507,58 @@ views:
             font-size: 72px
             font-weight: 200
             pointer-events: none
-            opacity: 0.45
-          tap_action: *id013
-          hold_action: *id013
+            opacity: 0.6
+          tap_action: *id016
+          hold_action: *id016
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.study
+          state: 'on'
+        - condition: state
+          entity: light.study
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.study
+          style:
+            left: 50.0000%
+            top: 48.0000%
+            transform: translate(-50%, -50%)
+            font-size: 72px
+            font-weight: 200
+            pointer-events: none
+          tap_action: *id016
+          hold_action: *id016
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.study
+          state: 'off'
+        - condition: state
+          entity: light.study
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.study
+          style:
+            left: 50.0000%
+            top: 48.0000%
+            transform: translate(-50%, -50%)
+            font-size: 72px
+            font-weight: 200
+            pointer-events: none
+            opacity: 0.6
+          tap_action: *id016
+          hold_action: *id016
       - type: conditional
         conditions:
         - condition: state
@@ -5907,8 +6577,8 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id013
-          hold_action: *id013
+          tap_action: *id016
+          hold_action: *id016
       - type: conditional
         conditions:
         - condition: state
@@ -5916,6 +6586,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.study
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/minus-light.png
@@ -5932,7 +6609,7 @@ views:
               entity_id: light.study
             data:
               brightness_step_pct: -10
-          hold_action: *id013
+          hold_action: *id016
           dark_mode_image: /local/rooms/minus-dark.png
           title: Dim by 10%
       - type: conditional
@@ -5942,6 +6619,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.study
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/plus-light.png
@@ -5958,7 +6642,7 @@ views:
               entity_id: light.study
             data:
               brightness_step_pct: 10
-          hold_action: *id013
+          hold_action: *id016
           dark_mode_image: /local/rooms/plus-dark.png
           title: Brighten by 10%
       - type: conditional
@@ -5975,8 +6659,8 @@ views:
             transform: translate(-50%, -50%)
             --mdc-icon-size: 22px
             pointer-events: none
-          tap_action: *id013
-          hold_action: *id013
+          tap_action: *id016
+          hold_action: *id016
         - type: state-label
           entity: light.study
           style:
@@ -5986,8 +6670,8 @@ views:
             font-size: 17px
             font-weight: 500
             pointer-events: none
-          tap_action: *id013
-          hold_action: *id013
+          tap_action: *id016
+          hold_action: *id016
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -6004,8 +6688,8 @@ views:
             --mdc-icon-size: 22px
             pointer-events: none
             opacity: 0.71
-          tap_action: *id013
-          hold_action: *id013
+          tap_action: *id016
+          hold_action: *id016
         - type: state-label
           entity: light.study
           style:
@@ -6016,8 +6700,8 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id013
-          hold_action: *id013
+          tap_action: *id016
+          hold_action: *id016
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -6037,22 +6721,30 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id013
-          hold_action: *id013
+          tap_action: *id016
+          hold_action: *id016
           prefix: 'Light · '
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: '200:50'
-        style:
-          left: 20.9302%
-          top: 85.4286%
-          width: 58.1395%
-          transform: none
-        tap_action:
-          action: toggle
-        hold_action: *id013
-        entity: light.study
-        title: Toggle Study light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.study
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: '200:50'
+          style:
+            left: 20.9302%
+            top: 85.4286%
+            width: 58.1395%
+            transform: none
+          tap_action:
+            action: toggle
+          hold_action: *id016
+          entity: light.study
+          title: Toggle Study light
       grid_options:
         columns: full
     - type: tile
@@ -6079,8 +6771,7 @@ views:
   - type: grid
     column_span: 2
     visibility:
-    - condition: screen
-      media_query: '(min-width: 736px) and (max-width: 1087px)'
+    - *id009
     cards:
     - type: picture-elements
       theme: Rooms canvas
@@ -6101,9 +6792,9 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: &id014
+          tap_action: &id017
             action: none
-          hold_action: *id014
+          hold_action: *id017
           dark_mode_image: /local/rooms/s1-room-off-dark.png
       - type: conditional
         conditions:
@@ -6113,7 +6804,7 @@ views:
         - condition: numeric_state
           entity: light.study
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/s1-room-low-light.webp
@@ -6124,8 +6815,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id014
-          hold_action: *id014
+          tap_action: *id017
+          hold_action: *id017
           dark_mode_image: /local/rooms/s1-room-low-dark.webp
       - type: conditional
         conditions:
@@ -6135,7 +6826,7 @@ views:
         - condition: numeric_state
           entity: light.study
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -6147,8 +6838,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id014
-          hold_action: *id014
+          tap_action: *id017
+          hold_action: *id017
           dark_mode_image: /local/rooms/s1-room-mid-dark.webp
       - type: conditional
         conditions:
@@ -6171,8 +6862,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id014
-          hold_action: *id014
+          tap_action: *id017
+          hold_action: *id017
           dark_mode_image: /local/rooms/s1-room-high-dark.webp
       - type: icon
         icon: mdi:arrow-left
@@ -6182,8 +6873,8 @@ views:
           transform: translate(-50%, -50%)
           --mdc-icon-size: 28px
           pointer-events: none
-        tap_action: *id014
-        hold_action: *id014
+        tap_action: *id017
+        hold_action: *id017
       - type: state-label
         entity: light.study
         style:
@@ -6193,8 +6884,8 @@ views:
           font-size: 32px
           font-weight: 300
           pointer-events: none
-        tap_action: *id014
-        hold_action: *id014
+        tap_action: *id017
+        hold_action: *id017
         attribute: friendly_name
       - type: image
         image: /local/rooms/clear.png
@@ -6207,7 +6898,7 @@ views:
         tap_action:
           action: navigate
           navigation_path: home
-        hold_action: *id014
+        hold_action: *id017
         title: Back to rooms
       - type: conditional
         conditions:
@@ -6226,8 +6917,8 @@ views:
             font-size: 24px
             font-weight: 300
             pointer-events: none
-          tap_action: *id014
-          hold_action: *id014
+          tap_action: *id017
+          hold_action: *id017
       - type: conditional
         conditions:
         - condition: state
@@ -6246,13 +6937,20 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id014
-          hold_action: *id014
+          tap_action: *id017
+          hold_action: *id017
       - type: conditional
         conditions:
         - condition: state
           entity: light.study
           state: 'on'
+        - condition: state
+          entity: light.study
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.study_brightness
@@ -6263,13 +6961,20 @@ views:
             font-size: 106px
             font-weight: 200
             pointer-events: none
-          tap_action: *id014
-          hold_action: *id014
+          tap_action: *id017
+          hold_action: *id017
       - type: conditional
         conditions:
         - condition: state
           entity: light.study
           state: 'off'
+        - condition: state
+          entity: light.study
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.study_brightness
@@ -6280,9 +6985,58 @@ views:
             font-size: 106px
             font-weight: 200
             pointer-events: none
-            opacity: 0.45
-          tap_action: *id014
-          hold_action: *id014
+            opacity: 0.6
+          tap_action: *id017
+          hold_action: *id017
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.study
+          state: 'on'
+        - condition: state
+          entity: light.study
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.study
+          style:
+            left: 50.0000%
+            top: 51.9608%
+            transform: translate(-50%, -50%)
+            font-size: 106px
+            font-weight: 200
+            pointer-events: none
+          tap_action: *id017
+          hold_action: *id017
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.study
+          state: 'off'
+        - condition: state
+          entity: light.study
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.study
+          style:
+            left: 50.0000%
+            top: 51.9608%
+            transform: translate(-50%, -50%)
+            font-size: 106px
+            font-weight: 200
+            pointer-events: none
+            opacity: 0.6
+          tap_action: *id017
+          hold_action: *id017
       - type: conditional
         conditions:
         - condition: state
@@ -6301,8 +7055,8 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id014
-          hold_action: *id014
+          tap_action: *id017
+          hold_action: *id017
       - type: conditional
         conditions:
         - condition: state
@@ -6310,6 +7064,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.study
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/minus-light.png
@@ -6326,7 +7087,7 @@ views:
               entity_id: light.study
             data:
               brightness_step_pct: -10
-          hold_action: *id014
+          hold_action: *id017
           dark_mode_image: /local/rooms/minus-dark.png
           title: Dim by 10%
       - type: conditional
@@ -6336,6 +7097,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.study
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/plus-light.png
@@ -6352,7 +7120,7 @@ views:
               entity_id: light.study
             data:
               brightness_step_pct: 10
-          hold_action: *id014
+          hold_action: *id017
           dark_mode_image: /local/rooms/plus-dark.png
           title: Brighten by 10%
       - type: conditional
@@ -6369,8 +7137,8 @@ views:
             transform: translate(-50%, -50%)
             --mdc-icon-size: 22px
             pointer-events: none
-          tap_action: *id014
-          hold_action: *id014
+          tap_action: *id017
+          hold_action: *id017
         - type: state-label
           entity: light.study
           style:
@@ -6380,8 +7148,8 @@ views:
             font-size: 17px
             font-weight: 500
             pointer-events: none
-          tap_action: *id014
-          hold_action: *id014
+          tap_action: *id017
+          hold_action: *id017
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -6398,8 +7166,8 @@ views:
             --mdc-icon-size: 22px
             pointer-events: none
             opacity: 0.71
-          tap_action: *id014
-          hold_action: *id014
+          tap_action: *id017
+          hold_action: *id017
         - type: state-label
           entity: light.study
           style:
@@ -6410,8 +7178,8 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id014
-          hold_action: *id014
+          tap_action: *id017
+          hold_action: *id017
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -6431,22 +7199,30 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id014
-          hold_action: *id014
+          tap_action: *id017
+          hold_action: *id017
           prefix: 'Light · '
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: '200:51'
-        style:
-          left: 38.8393%
-          top: 82.0261%
-          width: 22.3214%
-          transform: none
-        tap_action:
-          action: toggle
-        hold_action: *id014
-        entity: light.study
-        title: Toggle Study light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.study
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: '200:51'
+          style:
+            left: 38.8393%
+            top: 82.0261%
+            width: 22.3214%
+            transform: none
+          tap_action:
+            action: toggle
+          hold_action: *id017
+          entity: light.study
+          title: Toggle Study light
       grid_options:
         columns: full
     - type: tile
@@ -6473,8 +7249,7 @@ views:
   - type: grid
     column_span: 3
     visibility:
-    - condition: screen
-      media_query: '(min-width: 1088px)'
+    - *id011
     cards:
     - type: picture-elements
       theme: Rooms canvas
@@ -6495,9 +7270,9 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: &id015
+          tap_action: &id018
             action: none
-          hold_action: *id015
+          hold_action: *id018
           dark_mode_image: /local/rooms/xl-room-off-dark.png
       - type: conditional
         conditions:
@@ -6507,7 +7282,7 @@ views:
         - condition: numeric_state
           entity: light.study
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/xl-room-low-light.webp
@@ -6518,8 +7293,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id015
-          hold_action: *id015
+          tap_action: *id018
+          hold_action: *id018
           dark_mode_image: /local/rooms/xl-room-low-dark.webp
       - type: conditional
         conditions:
@@ -6529,7 +7304,7 @@ views:
         - condition: numeric_state
           entity: light.study
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -6541,8 +7316,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id015
-          hold_action: *id015
+          tap_action: *id018
+          hold_action: *id018
           dark_mode_image: /local/rooms/xl-room-mid-dark.webp
       - type: conditional
         conditions:
@@ -6565,8 +7340,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id015
-          hold_action: *id015
+          tap_action: *id018
+          hold_action: *id018
           dark_mode_image: /local/rooms/xl-room-high-dark.webp
       - type: icon
         icon: mdi:arrow-left
@@ -6576,8 +7351,8 @@ views:
           transform: translate(-50%, -50%)
           --mdc-icon-size: 28px
           pointer-events: none
-        tap_action: *id015
-        hold_action: *id015
+        tap_action: *id018
+        hold_action: *id018
       - type: state-label
         entity: light.study
         style:
@@ -6587,8 +7362,8 @@ views:
           font-size: 39px
           font-weight: 300
           pointer-events: none
-        tap_action: *id015
-        hold_action: *id015
+        tap_action: *id018
+        hold_action: *id018
         attribute: friendly_name
       - type: image
         image: /local/rooms/clear.png
@@ -6601,7 +7376,7 @@ views:
         tap_action:
           action: navigate
           navigation_path: home
-        hold_action: *id015
+        hold_action: *id018
         title: Back to rooms
       - type: conditional
         conditions:
@@ -6620,8 +7395,8 @@ views:
             font-size: 30px
             font-weight: 300
             pointer-events: none
-          tap_action: *id015
-          hold_action: *id015
+          tap_action: *id018
+          hold_action: *id018
       - type: conditional
         conditions:
         - condition: state
@@ -6640,13 +7415,20 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id015
-          hold_action: *id015
+          tap_action: *id018
+          hold_action: *id018
       - type: conditional
         conditions:
         - condition: state
           entity: light.study
           state: 'on'
+        - condition: state
+          entity: light.study
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.study_brightness
@@ -6657,13 +7439,20 @@ views:
             font-size: 176px
             font-weight: 200
             pointer-events: none
-          tap_action: *id015
-          hold_action: *id015
+          tap_action: *id018
+          hold_action: *id018
       - type: conditional
         conditions:
         - condition: state
           entity: light.study
           state: 'off'
+        - condition: state
+          entity: light.study
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.study_brightness
@@ -6674,9 +7463,58 @@ views:
             font-size: 176px
             font-weight: 200
             pointer-events: none
-            opacity: 0.45
-          tap_action: *id015
-          hold_action: *id015
+            opacity: 0.6
+          tap_action: *id018
+          hold_action: *id018
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.study
+          state: 'on'
+        - condition: state
+          entity: light.study
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.study
+          style:
+            left: 50.0000%
+            top: 52.1311%
+            transform: translate(-50%, -50%)
+            font-size: 176px
+            font-weight: 200
+            pointer-events: none
+          tap_action: *id018
+          hold_action: *id018
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.study
+          state: 'off'
+        - condition: state
+          entity: light.study
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.study
+          style:
+            left: 50.0000%
+            top: 52.1311%
+            transform: translate(-50%, -50%)
+            font-size: 176px
+            font-weight: 200
+            pointer-events: none
+            opacity: 0.6
+          tap_action: *id018
+          hold_action: *id018
       - type: conditional
         conditions:
         - condition: state
@@ -6695,8 +7533,8 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id015
-          hold_action: *id015
+          tap_action: *id018
+          hold_action: *id018
       - type: conditional
         conditions:
         - condition: state
@@ -6704,6 +7542,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.study
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/minus-light.png
@@ -6720,7 +7565,7 @@ views:
               entity_id: light.study
             data:
               brightness_step_pct: -10
-          hold_action: *id015
+          hold_action: *id018
           dark_mode_image: /local/rooms/minus-dark.png
           title: Dim by 10%
       - type: conditional
@@ -6730,6 +7575,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.study
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/plus-light.png
@@ -6746,7 +7598,7 @@ views:
               entity_id: light.study
             data:
               brightness_step_pct: 10
-          hold_action: *id015
+          hold_action: *id018
           dark_mode_image: /local/rooms/plus-dark.png
           title: Brighten by 10%
       - type: conditional
@@ -6763,8 +7615,8 @@ views:
             transform: translate(-50%, -50%)
             --mdc-icon-size: 24px
             pointer-events: none
-          tap_action: *id015
-          hold_action: *id015
+          tap_action: *id018
+          hold_action: *id018
         - type: state-label
           entity: light.study
           style:
@@ -6774,8 +7626,8 @@ views:
             font-size: 21px
             font-weight: 500
             pointer-events: none
-          tap_action: *id015
-          hold_action: *id015
+          tap_action: *id018
+          hold_action: *id018
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -6792,8 +7644,8 @@ views:
             --mdc-icon-size: 24px
             pointer-events: none
             opacity: 0.71
-          tap_action: *id015
-          hold_action: *id015
+          tap_action: *id018
+          hold_action: *id018
         - type: state-label
           entity: light.study
           style:
@@ -6804,8 +7656,8 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id015
-          hold_action: *id015
+          tap_action: *id018
+          hold_action: *id018
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -6825,22 +7677,30 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id015
-          hold_action: *id015
+          tap_action: *id018
+          hold_action: *id018
           prefix: 'Light · '
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: 200:61
-        style:
-          left: 41.7763%
-          top: 87.3770%
-          width: 16.4474%
-          transform: none
-        tap_action:
-          action: toggle
-        hold_action: *id015
-        entity: light.study
-        title: Toggle Study light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.study
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: 200:61
+          style:
+            left: 41.7763%
+            top: 87.3770%
+            width: 16.4474%
+            transform: none
+          tap_action:
+            action: toggle
+          hold_action: *id018
+          entity: light.study
+          title: Toggle Study light
       grid_options:
         columns: full
     - type: tile
@@ -6872,8 +7732,7 @@ views:
   - type: grid
     column_span: 1
     visibility:
-    - condition: screen
-      media_query: '(max-width: 735px)'
+    - *id007
     cards:
     - type: picture-elements
       theme: Rooms canvas
@@ -6894,9 +7753,9 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: &id016
+          tap_action: &id019
             action: none
-          hold_action: *id016
+          hold_action: *id019
           dark_mode_image: /local/rooms/phone-room-off-dark.png
       - type: conditional
         conditions:
@@ -6906,7 +7765,7 @@ views:
         - condition: numeric_state
           entity: light.bedroom
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/phone-room-low-light.webp
@@ -6917,8 +7776,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id016
-          hold_action: *id016
+          tap_action: *id019
+          hold_action: *id019
           dark_mode_image: /local/rooms/phone-room-low-dark.webp
       - type: conditional
         conditions:
@@ -6928,7 +7787,7 @@ views:
         - condition: numeric_state
           entity: light.bedroom
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -6940,8 +7799,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id016
-          hold_action: *id016
+          tap_action: *id019
+          hold_action: *id019
           dark_mode_image: /local/rooms/phone-room-mid-dark.webp
       - type: conditional
         conditions:
@@ -6964,8 +7823,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id016
-          hold_action: *id016
+          tap_action: *id019
+          hold_action: *id019
           dark_mode_image: /local/rooms/phone-room-high-dark.webp
       - type: icon
         icon: mdi:arrow-left
@@ -6975,19 +7834,19 @@ views:
           transform: translate(-50%, -50%)
           --mdc-icon-size: 24px
           pointer-events: none
-        tap_action: *id016
-        hold_action: *id016
+        tap_action: *id019
+        hold_action: *id019
       - type: state-label
         entity: light.bedroom
         style:
           left: 13.0814%
           top: 8.2857%
           transform: translate(0%, -50%)
-          font-size: 24px
+          font-size: 22px
           font-weight: 300
           pointer-events: none
-        tap_action: *id016
-        hold_action: *id016
+        tap_action: *id019
+        hold_action: *id019
         attribute: friendly_name
       - type: image
         image: /local/rooms/clear.png
@@ -7000,7 +7859,7 @@ views:
         tap_action:
           action: navigate
           navigation_path: home
-        hold_action: *id016
+        hold_action: *id019
         title: Back to rooms
       - type: conditional
         conditions:
@@ -7016,11 +7875,11 @@ views:
             left: 98.2558%
             top: 8.2857%
             transform: translate(-100%, -50%)
-            font-size: 19px
+            font-size: 18px
             font-weight: 300
             pointer-events: none
-          tap_action: *id016
-          hold_action: *id016
+          tap_action: *id019
+          hold_action: *id019
       - type: conditional
         conditions:
         - condition: state
@@ -7039,13 +7898,20 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id016
-          hold_action: *id016
+          tap_action: *id019
+          hold_action: *id019
       - type: conditional
         conditions:
         - condition: state
           entity: light.bedroom
           state: 'on'
+        - condition: state
+          entity: light.bedroom
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.bedroom_brightness
@@ -7056,13 +7922,20 @@ views:
             font-size: 72px
             font-weight: 200
             pointer-events: none
-          tap_action: *id016
-          hold_action: *id016
+          tap_action: *id019
+          hold_action: *id019
       - type: conditional
         conditions:
         - condition: state
           entity: light.bedroom
           state: 'off'
+        - condition: state
+          entity: light.bedroom
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.bedroom_brightness
@@ -7073,9 +7946,58 @@ views:
             font-size: 72px
             font-weight: 200
             pointer-events: none
-            opacity: 0.45
-          tap_action: *id016
-          hold_action: *id016
+            opacity: 0.6
+          tap_action: *id019
+          hold_action: *id019
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.bedroom
+          state: 'on'
+        - condition: state
+          entity: light.bedroom
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.bedroom
+          style:
+            left: 50.0000%
+            top: 48.0000%
+            transform: translate(-50%, -50%)
+            font-size: 72px
+            font-weight: 200
+            pointer-events: none
+          tap_action: *id019
+          hold_action: *id019
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.bedroom
+          state: 'off'
+        - condition: state
+          entity: light.bedroom
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.bedroom
+          style:
+            left: 50.0000%
+            top: 48.0000%
+            transform: translate(-50%, -50%)
+            font-size: 72px
+            font-weight: 200
+            pointer-events: none
+            opacity: 0.6
+          tap_action: *id019
+          hold_action: *id019
       - type: conditional
         conditions:
         - condition: state
@@ -7094,8 +8016,8 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id016
-          hold_action: *id016
+          tap_action: *id019
+          hold_action: *id019
       - type: conditional
         conditions:
         - condition: state
@@ -7103,6 +8025,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.bedroom
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/minus-light.png
@@ -7119,7 +8048,7 @@ views:
               entity_id: light.bedroom
             data:
               brightness_step_pct: -10
-          hold_action: *id016
+          hold_action: *id019
           dark_mode_image: /local/rooms/minus-dark.png
           title: Dim by 10%
       - type: conditional
@@ -7129,6 +8058,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.bedroom
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/plus-light.png
@@ -7145,7 +8081,7 @@ views:
               entity_id: light.bedroom
             data:
               brightness_step_pct: 10
-          hold_action: *id016
+          hold_action: *id019
           dark_mode_image: /local/rooms/plus-dark.png
           title: Brighten by 10%
       - type: conditional
@@ -7162,8 +8098,8 @@ views:
             transform: translate(-50%, -50%)
             --mdc-icon-size: 22px
             pointer-events: none
-          tap_action: *id016
-          hold_action: *id016
+          tap_action: *id019
+          hold_action: *id019
         - type: state-label
           entity: light.bedroom
           style:
@@ -7173,8 +8109,8 @@ views:
             font-size: 17px
             font-weight: 500
             pointer-events: none
-          tap_action: *id016
-          hold_action: *id016
+          tap_action: *id019
+          hold_action: *id019
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -7191,8 +8127,8 @@ views:
             --mdc-icon-size: 22px
             pointer-events: none
             opacity: 0.71
-          tap_action: *id016
-          hold_action: *id016
+          tap_action: *id019
+          hold_action: *id019
         - type: state-label
           entity: light.bedroom
           style:
@@ -7203,8 +8139,8 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id016
-          hold_action: *id016
+          tap_action: *id019
+          hold_action: *id019
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -7224,22 +8160,30 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id016
-          hold_action: *id016
+          tap_action: *id019
+          hold_action: *id019
           prefix: 'Light · '
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: '200:50'
-        style:
-          left: 20.9302%
-          top: 85.4286%
-          width: 58.1395%
-          transform: none
-        tap_action:
-          action: toggle
-        hold_action: *id016
-        entity: light.bedroom
-        title: Toggle Bedroom light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.bedroom
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: '200:50'
+          style:
+            left: 20.9302%
+            top: 85.4286%
+            width: 58.1395%
+            transform: none
+          tap_action:
+            action: toggle
+          hold_action: *id019
+          entity: light.bedroom
+          title: Toggle Bedroom light
       grid_options:
         columns: full
     - type: tile
@@ -7266,8 +8210,7 @@ views:
   - type: grid
     column_span: 2
     visibility:
-    - condition: screen
-      media_query: '(min-width: 736px) and (max-width: 1087px)'
+    - *id009
     cards:
     - type: picture-elements
       theme: Rooms canvas
@@ -7288,9 +8231,9 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: &id017
+          tap_action: &id020
             action: none
-          hold_action: *id017
+          hold_action: *id020
           dark_mode_image: /local/rooms/s1-room-off-dark.png
       - type: conditional
         conditions:
@@ -7300,7 +8243,7 @@ views:
         - condition: numeric_state
           entity: light.bedroom
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/s1-room-low-light.webp
@@ -7311,8 +8254,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id017
-          hold_action: *id017
+          tap_action: *id020
+          hold_action: *id020
           dark_mode_image: /local/rooms/s1-room-low-dark.webp
       - type: conditional
         conditions:
@@ -7322,7 +8265,7 @@ views:
         - condition: numeric_state
           entity: light.bedroom
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -7334,8 +8277,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id017
-          hold_action: *id017
+          tap_action: *id020
+          hold_action: *id020
           dark_mode_image: /local/rooms/s1-room-mid-dark.webp
       - type: conditional
         conditions:
@@ -7358,8 +8301,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id017
-          hold_action: *id017
+          tap_action: *id020
+          hold_action: *id020
           dark_mode_image: /local/rooms/s1-room-high-dark.webp
       - type: icon
         icon: mdi:arrow-left
@@ -7369,8 +8312,8 @@ views:
           transform: translate(-50%, -50%)
           --mdc-icon-size: 28px
           pointer-events: none
-        tap_action: *id017
-        hold_action: *id017
+        tap_action: *id020
+        hold_action: *id020
       - type: state-label
         entity: light.bedroom
         style:
@@ -7380,8 +8323,8 @@ views:
           font-size: 32px
           font-weight: 300
           pointer-events: none
-        tap_action: *id017
-        hold_action: *id017
+        tap_action: *id020
+        hold_action: *id020
         attribute: friendly_name
       - type: image
         image: /local/rooms/clear.png
@@ -7394,7 +8337,7 @@ views:
         tap_action:
           action: navigate
           navigation_path: home
-        hold_action: *id017
+        hold_action: *id020
         title: Back to rooms
       - type: conditional
         conditions:
@@ -7413,8 +8356,8 @@ views:
             font-size: 24px
             font-weight: 300
             pointer-events: none
-          tap_action: *id017
-          hold_action: *id017
+          tap_action: *id020
+          hold_action: *id020
       - type: conditional
         conditions:
         - condition: state
@@ -7433,13 +8376,20 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id017
-          hold_action: *id017
+          tap_action: *id020
+          hold_action: *id020
       - type: conditional
         conditions:
         - condition: state
           entity: light.bedroom
           state: 'on'
+        - condition: state
+          entity: light.bedroom
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.bedroom_brightness
@@ -7450,13 +8400,20 @@ views:
             font-size: 106px
             font-weight: 200
             pointer-events: none
-          tap_action: *id017
-          hold_action: *id017
+          tap_action: *id020
+          hold_action: *id020
       - type: conditional
         conditions:
         - condition: state
           entity: light.bedroom
           state: 'off'
+        - condition: state
+          entity: light.bedroom
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.bedroom_brightness
@@ -7467,9 +8424,58 @@ views:
             font-size: 106px
             font-weight: 200
             pointer-events: none
-            opacity: 0.45
-          tap_action: *id017
-          hold_action: *id017
+            opacity: 0.6
+          tap_action: *id020
+          hold_action: *id020
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.bedroom
+          state: 'on'
+        - condition: state
+          entity: light.bedroom
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.bedroom
+          style:
+            left: 50.0000%
+            top: 51.9608%
+            transform: translate(-50%, -50%)
+            font-size: 106px
+            font-weight: 200
+            pointer-events: none
+          tap_action: *id020
+          hold_action: *id020
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.bedroom
+          state: 'off'
+        - condition: state
+          entity: light.bedroom
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.bedroom
+          style:
+            left: 50.0000%
+            top: 51.9608%
+            transform: translate(-50%, -50%)
+            font-size: 106px
+            font-weight: 200
+            pointer-events: none
+            opacity: 0.6
+          tap_action: *id020
+          hold_action: *id020
       - type: conditional
         conditions:
         - condition: state
@@ -7488,8 +8494,8 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id017
-          hold_action: *id017
+          tap_action: *id020
+          hold_action: *id020
       - type: conditional
         conditions:
         - condition: state
@@ -7497,6 +8503,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.bedroom
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/minus-light.png
@@ -7513,7 +8526,7 @@ views:
               entity_id: light.bedroom
             data:
               brightness_step_pct: -10
-          hold_action: *id017
+          hold_action: *id020
           dark_mode_image: /local/rooms/minus-dark.png
           title: Dim by 10%
       - type: conditional
@@ -7523,6 +8536,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.bedroom
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/plus-light.png
@@ -7539,7 +8559,7 @@ views:
               entity_id: light.bedroom
             data:
               brightness_step_pct: 10
-          hold_action: *id017
+          hold_action: *id020
           dark_mode_image: /local/rooms/plus-dark.png
           title: Brighten by 10%
       - type: conditional
@@ -7556,8 +8576,8 @@ views:
             transform: translate(-50%, -50%)
             --mdc-icon-size: 22px
             pointer-events: none
-          tap_action: *id017
-          hold_action: *id017
+          tap_action: *id020
+          hold_action: *id020
         - type: state-label
           entity: light.bedroom
           style:
@@ -7567,8 +8587,8 @@ views:
             font-size: 17px
             font-weight: 500
             pointer-events: none
-          tap_action: *id017
-          hold_action: *id017
+          tap_action: *id020
+          hold_action: *id020
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -7585,8 +8605,8 @@ views:
             --mdc-icon-size: 22px
             pointer-events: none
             opacity: 0.71
-          tap_action: *id017
-          hold_action: *id017
+          tap_action: *id020
+          hold_action: *id020
         - type: state-label
           entity: light.bedroom
           style:
@@ -7597,8 +8617,8 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id017
-          hold_action: *id017
+          tap_action: *id020
+          hold_action: *id020
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -7618,22 +8638,30 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id017
-          hold_action: *id017
+          tap_action: *id020
+          hold_action: *id020
           prefix: 'Light · '
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: '200:51'
-        style:
-          left: 38.8393%
-          top: 82.0261%
-          width: 22.3214%
-          transform: none
-        tap_action:
-          action: toggle
-        hold_action: *id017
-        entity: light.bedroom
-        title: Toggle Bedroom light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.bedroom
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: '200:51'
+          style:
+            left: 38.8393%
+            top: 82.0261%
+            width: 22.3214%
+            transform: none
+          tap_action:
+            action: toggle
+          hold_action: *id020
+          entity: light.bedroom
+          title: Toggle Bedroom light
       grid_options:
         columns: full
     - type: tile
@@ -7660,8 +8688,7 @@ views:
   - type: grid
     column_span: 3
     visibility:
-    - condition: screen
-      media_query: '(min-width: 1088px)'
+    - *id011
     cards:
     - type: picture-elements
       theme: Rooms canvas
@@ -7682,9 +8709,9 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: &id018
+          tap_action: &id021
             action: none
-          hold_action: *id018
+          hold_action: *id021
           dark_mode_image: /local/rooms/xl-room-off-dark.png
       - type: conditional
         conditions:
@@ -7694,7 +8721,7 @@ views:
         - condition: numeric_state
           entity: light.bedroom
           attribute: brightness
-          below: 90
+          below: 91
         elements:
         - type: image
           image: /local/rooms/xl-room-low-light.webp
@@ -7705,8 +8732,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id018
-          hold_action: *id018
+          tap_action: *id021
+          hold_action: *id021
           dark_mode_image: /local/rooms/xl-room-low-dark.webp
       - type: conditional
         conditions:
@@ -7716,7 +8743,7 @@ views:
         - condition: numeric_state
           entity: light.bedroom
           attribute: brightness
-          above: 89
+          above: 90
           below: 180
         elements:
         - type: image
@@ -7728,8 +8755,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id018
-          hold_action: *id018
+          tap_action: *id021
+          hold_action: *id021
           dark_mode_image: /local/rooms/xl-room-mid-dark.webp
       - type: conditional
         conditions:
@@ -7752,8 +8779,8 @@ views:
             width: 100.0000%
             transform: none
             pointer-events: none
-          tap_action: *id018
-          hold_action: *id018
+          tap_action: *id021
+          hold_action: *id021
           dark_mode_image: /local/rooms/xl-room-high-dark.webp
       - type: icon
         icon: mdi:arrow-left
@@ -7763,8 +8790,8 @@ views:
           transform: translate(-50%, -50%)
           --mdc-icon-size: 28px
           pointer-events: none
-        tap_action: *id018
-        hold_action: *id018
+        tap_action: *id021
+        hold_action: *id021
       - type: state-label
         entity: light.bedroom
         style:
@@ -7774,8 +8801,8 @@ views:
           font-size: 39px
           font-weight: 300
           pointer-events: none
-        tap_action: *id018
-        hold_action: *id018
+        tap_action: *id021
+        hold_action: *id021
         attribute: friendly_name
       - type: image
         image: /local/rooms/clear.png
@@ -7788,7 +8815,7 @@ views:
         tap_action:
           action: navigate
           navigation_path: home
-        hold_action: *id018
+        hold_action: *id021
         title: Back to rooms
       - type: conditional
         conditions:
@@ -7807,8 +8834,8 @@ views:
             font-size: 30px
             font-weight: 300
             pointer-events: none
-          tap_action: *id018
-          hold_action: *id018
+          tap_action: *id021
+          hold_action: *id021
       - type: conditional
         conditions:
         - condition: state
@@ -7827,13 +8854,20 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id018
-          hold_action: *id018
+          tap_action: *id021
+          hold_action: *id021
       - type: conditional
         conditions:
         - condition: state
           entity: light.bedroom
           state: 'on'
+        - condition: state
+          entity: light.bedroom
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.bedroom_brightness
@@ -7844,13 +8878,20 @@ views:
             font-size: 176px
             font-weight: 200
             pointer-events: none
-          tap_action: *id018
-          hold_action: *id018
+          tap_action: *id021
+          hold_action: *id021
       - type: conditional
         conditions:
         - condition: state
           entity: light.bedroom
           state: 'off'
+        - condition: state
+          entity: light.bedroom
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: state-label
           entity: sensor.bedroom_brightness
@@ -7861,9 +8902,58 @@ views:
             font-size: 176px
             font-weight: 200
             pointer-events: none
-            opacity: 0.45
-          tap_action: *id018
-          hold_action: *id018
+            opacity: 0.6
+          tap_action: *id021
+          hold_action: *id021
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.bedroom
+          state: 'on'
+        - condition: state
+          entity: light.bedroom
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.bedroom
+          style:
+            left: 50.0000%
+            top: 52.1311%
+            transform: translate(-50%, -50%)
+            font-size: 176px
+            font-weight: 200
+            pointer-events: none
+          tap_action: *id021
+          hold_action: *id021
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.bedroom
+          state: 'off'
+        - condition: state
+          entity: light.bedroom
+          attribute: supported_color_modes
+          state:
+          - onoff
+          - unknown
+          - ''
+        elements:
+        - type: state-label
+          entity: light.bedroom
+          style:
+            left: 50.0000%
+            top: 52.1311%
+            transform: translate(-50%, -50%)
+            font-size: 176px
+            font-weight: 200
+            pointer-events: none
+            opacity: 0.6
+          tap_action: *id021
+          hold_action: *id021
       - type: conditional
         conditions:
         - condition: state
@@ -7882,8 +8972,8 @@ views:
             font-weight: 400
             pointer-events: none
             opacity: 0.71
-          tap_action: *id018
-          hold_action: *id018
+          tap_action: *id021
+          hold_action: *id021
       - type: conditional
         conditions:
         - condition: state
@@ -7891,6 +8981,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.bedroom
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/minus-light.png
@@ -7907,7 +9004,7 @@ views:
               entity_id: light.bedroom
             data:
               brightness_step_pct: -10
-          hold_action: *id018
+          hold_action: *id021
           dark_mode_image: /local/rooms/minus-dark.png
           title: Dim by 10%
       - type: conditional
@@ -7917,6 +9014,13 @@ views:
           state:
           - 'on'
           - 'off'
+        - condition: state
+          entity: light.bedroom
+          attribute: supported_color_modes
+          state_not:
+          - onoff
+          - unknown
+          - ''
         elements:
         - type: image
           image: /local/rooms/plus-light.png
@@ -7933,7 +9037,7 @@ views:
               entity_id: light.bedroom
             data:
               brightness_step_pct: 10
-          hold_action: *id018
+          hold_action: *id021
           dark_mode_image: /local/rooms/plus-dark.png
           title: Brighten by 10%
       - type: conditional
@@ -7950,8 +9054,8 @@ views:
             transform: translate(-50%, -50%)
             --mdc-icon-size: 24px
             pointer-events: none
-          tap_action: *id018
-          hold_action: *id018
+          tap_action: *id021
+          hold_action: *id021
         - type: state-label
           entity: light.bedroom
           style:
@@ -7961,8 +9065,8 @@ views:
             font-size: 21px
             font-weight: 500
             pointer-events: none
-          tap_action: *id018
-          hold_action: *id018
+          tap_action: *id021
+          hold_action: *id021
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -7979,8 +9083,8 @@ views:
             --mdc-icon-size: 24px
             pointer-events: none
             opacity: 0.71
-          tap_action: *id018
-          hold_action: *id018
+          tap_action: *id021
+          hold_action: *id021
         - type: state-label
           entity: light.bedroom
           style:
@@ -7991,8 +9095,8 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id018
-          hold_action: *id018
+          tap_action: *id021
+          hold_action: *id021
           prefix: 'Light · '
       - type: conditional
         conditions:
@@ -8012,22 +9116,30 @@ views:
             font-weight: 500
             pointer-events: none
             opacity: 0.71
-          tap_action: *id018
-          hold_action: *id018
+          tap_action: *id021
+          hold_action: *id021
           prefix: 'Light · '
-      - type: image
-        image: /local/rooms/clear.png
-        aspect_ratio: 200:61
-        style:
-          left: 41.7763%
-          top: 87.3770%
-          width: 16.4474%
-          transform: none
-        tap_action:
-          action: toggle
-        hold_action: *id018
-        entity: light.bedroom
-        title: Toggle Bedroom light
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: light.bedroom
+          state:
+          - 'on'
+          - 'off'
+        elements:
+        - type: image
+          image: /local/rooms/clear.png
+          aspect_ratio: 200:61
+          style:
+            left: 41.7763%
+            top: 87.3770%
+            width: 16.4474%
+            transform: none
+          tap_action:
+            action: toggle
+          hold_action: *id021
+          entity: light.bedroom
+          title: Toggle Bedroom light
       grid_options:
         columns: full
     - type: tile
