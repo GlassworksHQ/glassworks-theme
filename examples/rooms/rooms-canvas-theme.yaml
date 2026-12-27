@@ -1,0 +1,30 @@
+# Transparent card theme for the Rooms lamp stage.
+# Only the picture-elements cards in examples/rooms/dashboard.yaml use it (theme: Rooms canvas).
+# Keep your user profile set to Glassworks Uplight.
+Rooms canvas:
+  ha-card-border-width: '0px'
+  ha-card-border-radius: '0px'
+  ha-card-background: 'transparent'
+  ha-card-box-shadow: 'none'
+  ha-font-family-body: 'Inter, Roboto, system-ui, sans-serif'
+  modes:
+    dark:
+      card-background-color: 'transparent'
+      primary-text-color: '#f4f4f5'
+      secondary-text-color: '#a1a1aa'
+      disabled-text-color: '#82828c'
+      primary-color: '#38bdf8'
+      accent-color: '#a78bfa'
+      state-light-active-color: '#7dd3fc'
+      state-icon-color: '#a1a1aa'
+      warning-color: '#fbbf24'
+    light:
+      card-background-color: 'transparent'
+      primary-text-color: '#0c0e13'
+      secondary-text-color: '#4f525c'
+      disabled-text-color: '#676a75'
+      primary-color: '#0369a1'
+      accent-color: '#7c3aed'
+      state-light-active-color: '#0284c7'
+      state-icon-color: '#4f525c'
+      warning-color: '#a04a08'

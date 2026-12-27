@@ -50,6 +50,7 @@ Dashboards to copy from. They're optional, and the theme doesn't need them.
 
 | | |
 |---|---|
+| [**Rooms**](examples/rooms) | ![Rooms](examples/rooms/s1-home-dark.jpg) |
 | [**Lake house**](examples/lake-house) | ![Lake house](examples/lake-house/dusk.jpg) |
 
 ## License
