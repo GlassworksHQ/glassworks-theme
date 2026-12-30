@@ -28,7 +28,7 @@ It adapts automatically by available view columns (`view_columns` 1, 2, or 3) ac
 
 ## What it needs
 
-- **No HACS cards**, no card-mod, and no JavaScript. Every view uses only core Home Assistant cards (`sections`, `picture-elements`, and `tile`) and `view_columns` visibility conditions (Home Assistant 2026.12).
+- **No HACS cards**, no card-mod, and no JavaScript. Every view uses only core Home Assistant cards (`sections`, `picture-elements`, and `tile`) and `view_columns` visibility conditions (Home Assistant 2026.10 or later).
 - The **Glassworks Uplight** theme selected in your user profile, plus `rooms-canvas-theme.yaml` from this folder so the lamp area has no card border or fill.
 - Home Assistant's built-in **Time & Date** integration (`sensor.time`) and five template sensors for the weather line and each room's brightness percentage.
 
