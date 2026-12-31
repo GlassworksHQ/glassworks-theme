@@ -26,6 +26,8 @@ It adapts automatically by available view columns (`view_columns` 1, 2, or 3) ac
 |---|---|
 | ![Rooms overview in dark mode on a phone](phone-home-dark.jpg) | ![Rooms overview in light mode on a phone](phone-home-light.jpg) |
 
+The [demo](demo) includes fictional starting states, four scenes and screenshots from Vitro’s Android test app (engine 0.0.1, experimental) on Android 10 emulators at 1080 × 2340 and 1280 × 800.
+
 ## What it needs
 
 - **No HACS cards**, no card-mod, and no JavaScript. Every view uses only core Home Assistant cards (`sections`, `picture-elements`, and `tile`) and `view_columns` visibility conditions (Home Assistant 2026.10 or later).

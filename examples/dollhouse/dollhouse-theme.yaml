@@ -1,0 +1,31 @@
+# View theme for the Dollhouse example. Mode follows the Home Assistant profile.
+Dollhouse:
+  ha-card-border-width: 0px
+  ha-card-border-radius: 0px
+  ha-card-background: transparent
+  ha-card-box-shadow: none
+  ha-font-family-body: Inter, Roboto, system-ui, sans-serif
+  ha-view-sections-column-min-width: 304px
+  ha-view-sections-column-max-width: 456px
+  ha-view-sections-column-gap: 16px
+  ha-view-sections-narrow-column-gap: 8px
+  ha-view-sections-row-gap: 12px
+  modes:
+    light:
+      primary-background-color: '#fbf6e8'
+      lovelace-background: '#fbf6e8'
+      primary-text-color: '#2c2631'
+      secondary-text-color: '#4b4446'
+      card-background-color: '#fff9ed'
+      primary-color: '#286960'
+      app-header-background-color: '#fbf6e8'
+      app-header-text-color: '#2c2631'
+    dark:
+      primary-background-color: '#1a1d2c'
+      lovelace-background: '#1a1d2c'
+      primary-text-color: '#fff8e4'
+      secondary-text-color: '#f4deca'
+      card-background-color: '#263046'
+      primary-color: '#ffcf72'
+      app-header-background-color: '#1a1d2c'
+      app-header-text-color: '#fff8e4'
