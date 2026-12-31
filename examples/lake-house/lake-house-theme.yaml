@@ -5,17 +5,34 @@ Lake House:
   ha-card-box-shadow: none
   ha-font-family-body: Inter, Roboto, system-ui, sans-serif
   masonry-view-card-margin: 0px
-  primary-background-color: '#08161e'
-  lovelace-background: '#08161e'
-  card-background-color: '#0e2029'
-  ha-card-border-color: rgba(246, 234, 210, 0.2)
-  primary-text-color: '#f6ead2'
-  secondary-text-color: '#b4c4c3'
-  primary-color: '#f5ae5c'
-  accent-color: '#f5ae5c'
-  text-primary-color: '#2a1608'
-  state-icon-color: '#b4c4c3'
-  divider-color: rgba(246, 234, 210, 0.14)
-  app-header-background-color: '#08161e'
-  app-header-text-color: '#f6ead2'
-  sidebar-background-color: '#08161e'
+  modes:
+    light:
+      primary-background-color: '#f8f2e8'
+      lovelace-background: '#f8f2e8'
+      card-background-color: '#fffdf7'
+      ha-card-border-color: rgba(48, 72, 82, 0.18)
+      primary-text-color: '#182e37'
+      secondary-text-color: '#435b60'
+      primary-color: '#9a431f'
+      accent-color: '#9a431f'
+      text-primary-color: '#fffdf7'
+      state-icon-color: '#435b60'
+      divider-color: rgba(48, 72, 82, 0.14)
+      app-header-background-color: '#f8f2e8'
+      app-header-text-color: '#182e37'
+      sidebar-background-color: '#f8f2e8'
+    dark:
+      primary-background-color: '#08161e'
+      lovelace-background: '#08161e'
+      card-background-color: '#0e2029'
+      ha-card-border-color: rgba(246, 234, 210, 0.2)
+      primary-text-color: '#f6ead2'
+      secondary-text-color: '#b4c4c3'
+      primary-color: '#f5ae5c'
+      accent-color: '#f5ae5c'
+      text-primary-color: '#2a1608'
+      state-icon-color: '#b4c4c3'
+      divider-color: rgba(246, 234, 210, 0.14)
+      app-header-background-color: '#08161e'
+      app-header-text-color: '#f6ead2'
+      sidebar-background-color: '#08161e'

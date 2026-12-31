@@ -2,7 +2,7 @@
   {
     "id": "dusk",
     "view": "lakehouse",
-    "dark": true,
+    "dark": false,
     "changes": {}
   },
   {

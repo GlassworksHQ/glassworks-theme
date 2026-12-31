@@ -1,8 +1,8 @@
 # Lake house
 
-A dashboard drawn as a house by a lake. Tap a room to switch its light: the windows light up and reflect in the water. The chimney smokes while the stove heats, and the study's blind closes with the real one.
+A dashboard drawn as a house by a lake. Tap a room to light its windows and their reflections. The chimney smokes when the stove is set to heat, and the study's blind closes with the real one. Light mode shows the sunset. Dark mode brings out the moon and stars.
 
-![Dusk, with every light on](dusk.jpg)
+![Sunset with every light on](demo/dusk-tablet.jpg)
 
 ![Bedtime, with only the bedroom lamp on](sleep.jpg)
 
@@ -36,6 +36,8 @@ From HACS: [button-card](https://github.com/custom-cards/button-card), [mini-gra
 | `sensor.date_line`, `sensor.house_line` | Template sensors with short text such as “Sat, Sep 19” and “Everyone’s home.” |
 
 Replace each light everywhere, including the window overlay, transparent target and compact button. Remove all three together for a room you don’t use. You can also remove the stove button and smoke group, the blind group, or both sets of date and house labels. Leave the room readings in sync with the compact glance card.
+
+Keep the transparent `stage.png` and both backgrounds together. The smoke uses animated WebP in Home Assistant and in Vitro builds with animation support on Android 9 or later. For a still scene, replace `smoke-sunset.webp` with `smoke-sunset-still.webp` and `smoke.webp` with `smoke.png` in the dashboard.
 
 The [demo](demo) shows sample lighting for each mood. The dashboard itself only sets the dropdown. To undo the installation, delete the dashboard and keep any files, helpers and HACS cards used elsewhere.
 
