@@ -50,10 +50,11 @@ Dashboards to copy from. They're optional, and the theme doesn't need them.
 
 | | |
 |---|---|
+| [**Loft**](examples/loft) · Adapted from [Rudy Mens’s Home Assistant Dashboard](https://github.com/ruudmens/home-assistant-dashboard) | ![Loft](examples/loft/demo/christmas-tablet.jpg) |
 | [**Rooms**](examples/rooms) | ![Rooms](examples/rooms/s1-home-dark.jpg) |
 | [**Lake house**](examples/lake-house) | ![Lake house](examples/lake-house/dusk.jpg) |
 | [**Dollhouse**](examples/dollhouse) · Inspired by [u/spsneo’s wall panel](https://www.reddit.com/r/homeassistant/comments/1yy52vm/dashboard_on_my_wall_panel_made_in_collaboration/) | ![Dollhouse](examples/dollhouse/demo/morning-tablet.jpg) |
 
 ## License
 
-[MIT](LICENSE), the pictures and example dashboards included.
+[MIT](LICENSE), the pictures and example dashboards included. Loft also carries [Rudy Mens’s MIT notice](examples/loft/www/loft/LICENSE.txt).
