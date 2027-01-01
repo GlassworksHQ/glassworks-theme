@@ -1,6 +1,6 @@
 # Forma
 
-Inspired by [u/Anxious-Inevitable97’s cards](https://www.reddit.com/r/homeassistant/comments/1yvyh4i/my_attempt_at_building_my_own_set_of_cards_and/) and [Glass Cards by Martin Argalaš](https://github.com/martinargalas/glass-cards). The device illustrations and room images were created for this example.
+Inspired by [Glass Cards by Martin Argalaš](https://github.com/martinargalas/glass-cards). The device illustrations and room images were created for this example.
 
 ![Forma in Vitro](demo/studio-tablet.jpg)
 

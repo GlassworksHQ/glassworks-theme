@@ -58,7 +58,7 @@ Dashboards to copy from. They're optional, and the theme doesn't need them.
 | [**Dollhouse**](examples/dollhouse) · Inspired by [u/spsneo’s wall panel](https://www.reddit.com/r/homeassistant/comments/1yy52vm/dashboard_on_my_wall_panel_made_in_collaboration/) | ![Dollhouse](examples/dollhouse/demo/morning-tablet.jpg) |
 | [**Postmark**](examples/postmark) · [Pop](examples/postmark-pop) · [Linen](examples/postmark-linen) · [Estate](examples/postmark-estate) · Inspired by [u/rubenhak’s carousel](https://www.reddit.com/r/homeassistant/comments/1ypqe6w/idiots_dream_came_true/) | ![Postmark](examples/postmark/demo/afternoon-tablet.jpg) |
 | [**Harbor**](examples/harbor) · Inspired by [u/rodyon009’s dashboard](https://www.reddit.com/r/homeassistant/comments/1yq7o31/i_finally_got_my_home_assistant_dashboard_the_way/) and [Origami by hazymorning](https://github.com/hazymorning/origami) | ![Harbor](examples/harbor/demo/afternoon-tablet.jpg) |
-| [**Forma**](examples/forma) · Inspired by [u/Anxious-Inevitable97’s cards](https://www.reddit.com/r/homeassistant/comments/1yvyh4i/my_attempt_at_building_my_own_set_of_cards_and/) and [Glass Cards by Martin Argalaš](https://github.com/martinargalas/glass-cards) | ![Forma](examples/forma/demo/studio-tablet.jpg) |
+| [**Forma**](examples/forma) · Inspired by [Glass Cards by Martin Argalaš](https://github.com/martinargalas/glass-cards) | ![Forma](examples/forma/demo/studio-tablet.jpg) |
 | [**Night Shift**](examples/nightshift) · Original pixel art | ![Night Shift](examples/nightshift/demo/night-tablet.jpg) |
 
 ## License
